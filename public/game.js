@@ -1,5 +1,5 @@
 // Set GAME_SERVER_URL to your Render service URL before deploying the frontend.
-const GAME_SERVER_URL = window.GAME_SERVER_URL || 'https://YOUR-RENDER-SERVICE.onrender.com';
+const GAME_SERVER_URL = window.GAME_SERVER_URL || ((location.hostname === 'localhost' || location.hostname === '127.0.0.1') ? location.origin : 'https://YOUR-RENDER-SERVICE.onrender.com');
 const socket=io(GAME_SERVER_URL,{path:'/socket.io',transports:['websocket'],reconnection:true,reconnectionAttempts:Infinity});
 const $=id=>document.getElementById(id);
 let state=null,myId=null,roomCode=null,keys={},blast=false,lastInput='';

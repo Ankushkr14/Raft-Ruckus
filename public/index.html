@@ -2,36 +2,46 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Raft Ruckus — Play Together</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/style.css">
+<title>Raft Ruckus — The Great Gassy Getaway</title>
+<meta name="description" content="A chaotic cooperative browser game. One raft, up to four friends, and a very unusual engine.">
+<link rel="stylesheet" href="/style.css?v=3">
 </head>
 <body>
-<div id="serverStatus" class="server-status status-waking" role="status" aria-live="polite">
-  <span class="status-dot"></span>
-  <span id="serverStatusText">Connecting to game server…</span>
-</div>
-<main id="lobby" class="screen">
-  <div class="brand"><div class="logo">💨</div><div><p class="eyebrow">A CO-OP CHAOS GAME</p><h1>RAFT <span>RUCKUS</span></h1></div></div>
-  <p class="tagline">One raft. Four friends. Absolutely no coordination.</p>
-  <section class="panel lobby-panel">
-    <label for="playerName">YOUR NAME</label><input id="playerName" maxlength="16" placeholder="Captain Stinky" value="Player">
-    <div class="actions"><button id="createBtn" class="primary" disabled>CREATE A ROOM ↗</button><div class="join-row"><input id="roomCode" maxlength="6" placeholder="ROOM CODE"><button id="joinBtn" class="secondary" disabled>JOIN</button></div></div>
-    <p id="lobbyError" class="error"></p><p class="fineprint">2–4 players · Free to play in your browser · No account needed</p>
+<div id="serverStatus" class="server-status status-waking" role="status" aria-live="polite"><span class="status-dot"></span><span id="serverStatusText">Connecting to game server…</span></div>
+<main id="lobby" class="screen lobby">
+  <div id="lobbyScene" class="scene lobby-scene" aria-hidden="true"></div>
+  <div class="lobby-shade"></div>
+  <section class="lobby-content">
+    <div class="wordmark">RAFT<br><span>RUCKUS</span><i>!</i></div>
+    <p class="tagline">One boat. No paddles.<br>Just your crew and a whole lot of gas.</p>
+    <div class="panel lobby-panel">
+      <label for="playerName">YOUR NICKNAME</label>
+      <input id="playerName" maxlength="16" placeholder="Captain Stinky" value="Player" autocomplete="nickname">
+      <button id="createBtn" class="primary" disabled>CREATE ROOM <span>→</span></button>
+      <div class="separator"><span>OR JOIN A FRIEND</span></div>
+      <div class="join-row"><input id="roomCode" maxlength="6" placeholder="ROOM CODE" aria-label="Room code" autocomplete="off"><button id="joinBtn" class="secondary" disabled>JOIN</button></div>
+      <p id="lobbyError" class="error" aria-live="polite"></p>
+      <p class="fineprint">2–4 players • Free • No downloads</p>
+    </div>
   </section>
-  <div class="how"><div>🛶 <b>Share a raft</b><small>Everyone moves the same boat</small></div><div>💨 <b>Blast together</b><small>Use direction + timing</small></div><div>🏁 <b>Reach the finish</b><small>Avoid hazards and checkpoints</small></div></div>
+  <div class="lobby-bottom"><span>W A S D — STEER</span><span>SPACE — BLAST</span><span>🌿 MUDSKIPPER MARSH</span></div>
 </main>
-<main id="game" class="screen hidden">
-<header class="topbar"><div class="mini-brand">💨 RAFT <b>RUCKUS</b></div><div class="room-pill">ROOM <b id="roomLabel">------</b><button id="copyBtn">COPY LINK</button></div><button id="leaveBtn" class="quiet">LEAVE</button></header>
-<section class="game-layout">
-<aside class="sidebar">
-<div class="panel"><p class="eyebrow">YOUR CREW</p><div id="players" class="players"></div><button id="startBtn" class="primary full hidden">START COURSE</button><p id="waitText" class="hint">Waiting for the crew…</p></div>
-<div class="panel controls"><p class="eyebrow">CONTROLS</p><div class="keygrid"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></div><p>Choose a thrust direction</p><div class="space-key"><kbd>SPACE</kbd></div><p>Hold to blast gas</p><p class="hint">Short synchronized bursts give you better control.</p></div>
-<div class="panel objective"><p class="eyebrow">MISSION</p><b>Reach the finish gate</b><p>Navigate narrow channels, dodge hazards and conserve gas.</p><div class="checkpoint">CHECKPOINT <b id="checkpointLabel">0 / 3</b></div></div>
-</aside>
-<section class="play-area"><div class="hud"><div><small>COURSE TIME</small><b id="timer">00:00.0</b></div><div><small>CREW STATUS</small><b id="crewStatus">WAITING</b></div><div><small>GAS RESERVE</small><b id="gasLabel">100%</b></div></div>
-<div class="canvas-wrap"><canvas id="gameCanvas" width="900" height="550"></canvas><div id="overlay" class="overlay"><div class="overlay-card"><div class="big-emoji">🛶</div><h2>CREW ASSEMBLE!</h2><p>Share the room code with 1–3 friends. The host can start when at least 2 players have joined.</p></div></div></div>
-<div class="mobile-controls"><button data-dir="up">▲</button><div><button data-dir="left">◀</button><button data-dir="down">▼</button><button data-dir="right">▶</button></div><button id="mobileBlast">HOLD TO BLAST 💨</button></div>
-<div class="game-foot"><span>💡 Tip: opposite thrusts can spin your raft.</span><span>Play together</span></div></section></section></main>
-<div id="toast" class="toast"></div><script src="/game.js?v=2"></script>
-</body></html>
+<main id="game" class="screen game hidden">
+  <div class="scene game-scene" id="gameScene"><canvas id="gameCanvas" width="900" height="550" aria-label="Course overview"></canvas></div>
+  <header class="topbar"><div class="mini-brand">RAFT <b>RUCKUS!</b></div><div class="room-pill">ROOM <b id="roomLabel">------</b><button id="copyBtn">COPY INVITE</button></div><button id="soundBtn" class="quiet" aria-label="Toggle sound" aria-pressed="true">🔊</button><button id="leaveBtn" class="quiet">LEAVE</button></header>
+  <div class="game-hud">
+    <div class="hud-card"><small>TIME</small><b id="timer">00:00.0</b></div>
+    <div class="hud-card route"><small>MUDSKIPPER MARSH</small><b id="checkpointLabel">0 / 3</b><div class="meter"><i id="progressBar"></i></div></div>
+    <div class="hud-card"><small>CREW</small><b id="crewStatus">WAITING</b></div>
+  </div>
+  <aside class="crew-panel"><h3>YOUR CREW</h3><div id="players" class="players"></div><button id="startBtn" class="primary hidden">START COURSE</button><p id="waitText" class="hint">Waiting for the crew…</p></aside>
+  <div id="overlay" class="overlay"><div class="overlay-card"><div class="big-emoji">🛶</div><h2>CREW ASSEMBLE!</h2><p>Invite your friends to join the raft.</p></div></div>
+  <div class="gas-hud"><div class="gas-heading"><span>💨 GAS RESERVE</span><b id="gasLabel">100%</b></div><div class="gas-track"><i id="gasBar"></i></div><div class="control-hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Direction <kbd>SPACE</kbd> Boost</div></div>
+  <div class="mobile-controls"><div class="dpad"><button data-dir="up">▲</button><button data-dir="left">◀</button><button data-dir="down">▼</button><button data-dir="right">▶</button></div><button id="mobileBlast">💨<small>BOOST</small></button></div>
+  <div id="graphicsNotice" class="graphics-notice hidden">3D unavailable — using course overview</div>
+</main>
+<div id="toast" class="toast" role="status"></div>
+<script src="/game.js?v=3"></script>
+<script type="module" src="/scene.js?v=3"></script>
+</body>
+</html>

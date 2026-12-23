@@ -8,6 +8,10 @@
 <script src="https://cdn.socket.io/4.8.1/socket.io.min.js" crossorigin="anonymous"></script>
 </head>
 <body>
+<div id="serverStatus" class="server-status status-waking" role="status" aria-live="polite">
+  <span class="status-dot"></span>
+  <span id="serverStatusText">Checking game server…</span>
+</div>
 <main id="lobby" class="screen">
   <div class="brand"><div class="logo">💨</div><div><p class="eyebrow">A CO-OP CHAOS GAME</p><h1>RAFT <span>RUCKUS</span></h1></div></div>
   <p class="tagline">One raft. Four friends. Absolutely no coordination.</p>

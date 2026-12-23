@@ -5,7 +5,15 @@ const crypto = require('crypto');
 
 const app = express();
 const server = http.createServer(app);
-const io = new Server(server, { path: '/api/socket-io/socket.io', transports: ['websocket'] });
+const allowedOrigins = (process.env.CLIENT_URL || '').split(',').map(value => value.trim()).filter(Boolean);
+const io = new Server(server, {
+  path: '/socket.io',
+  transports: ['websocket'],
+  cors: {
+    origin: allowedOrigins.length ? allowedOrigins : '*',
+    methods: ['GET', 'POST']
+  }
+});
 const PORT = process.env.PORT || 3000;
 app.use(express.static('public'));
 app.get('/health', (_req, res) => res.json({ ok: true }));

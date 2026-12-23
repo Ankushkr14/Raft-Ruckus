@@ -7,3 +7,173 @@
 .status-offline .status-dot{background:#dc5252;box-shadow:0 0 0 3px #dc525220}
 @keyframes status-pulse{50%{box-shadow:0 0 0 7px #e6a23c08}}
 @media(max-width:600px){.server-status{position:relative;top:auto;right:auto;margin:12px auto 0;width:max-content;max-width:calc(100% - 24px);}}
+
+
+/* ===== Raft Ruckus visual refresh ===== */
+:root{
+  --ink:#182238;--muted:#78849b;--purple:#7556e8;--line:#e7eaf3;
+  --mint:#43c59e;--coral:#ff806d;--sun:#ffc857;
+}
+html{scroll-behavior:smooth}
+body{
+  color:var(--ink);
+  background:
+    radial-gradient(ellipse at 12% 8%,rgba(117,86,232,.15),transparent 34%),
+    radial-gradient(ellipse at 88% 18%,rgba(67,197,158,.13),transparent 30%),
+    linear-gradient(145deg,#f8f9ff 0%,#f1f4fc 52%,#edf8f6 100%);
+  background-attachment:fixed;
+}
+body:before{
+  content:"";position:fixed;inset:0;pointer-events:none;opacity:.2;z-index:-1;
+  background-image:radial-gradient(#9aa6c2 1px,transparent 1px);background-size:24px 24px;
+}
+.screen{max-width:1380px;padding:34px clamp(16px,4vw,54px)}
+#lobby{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
+.brand{margin:clamp(68px,11vh,118px) 0 12px;gap:20px}
+.logo{
+  width:88px;height:88px;border-radius:28px;font-size:48px;
+  background:linear-gradient(145deg,#fff,#f0edff);border:1px solid #fff;
+  box-shadow:0 18px 42px rgba(74,62,137,.16),inset 0 1px #fff;
+  transform:rotate(-7deg);position:relative;
+}
+.logo:after{content:"";position:absolute;inset:-7px;border:1px solid rgba(117,86,232,.18);border-radius:32px;transform:rotate(13deg)}
+.brand h1{font-size:clamp(44px,7vw,76px);letter-spacing:-3px;line-height:.92}
+.brand h1 span{background:linear-gradient(110deg,#7556e8,#a06ce9 55%,#43bfa1);-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand .eyebrow{color:#8c83b7;letter-spacing:3px;font-size:10px}
+.tagline{font-size:clamp(15px,2vw,19px);color:#69758e;margin:16px 0 34px;letter-spacing:.1px}
+.lobby-panel{
+  width:min(100%,510px);max-width:510px;padding:30px;border-radius:26px;
+  border:1px solid rgba(255,255,255,.9);
+  background:rgba(255,255,255,.82);backdrop-filter:blur(18px);
+  box-shadow:0 24px 70px rgba(37,51,91,.11),0 2px 8px rgba(37,51,91,.04);
+  position:relative;overflow:hidden;
+}
+.lobby-panel:before{content:"";position:absolute;top:0;left:0;right:0;height:5px;background:linear-gradient(90deg,#7556e8,#b18bf4,#43c59e)}
+.lobby-panel label{display:block;color:#66718a;font-size:10px;letter-spacing:1.8px}
+.lobby-panel input{
+  height:56px;border:1.5px solid #e4e8f2;border-radius:14px;background:#fbfcff;
+  padding:0 17px;font-size:15px;transition:border .2s,box-shadow .2s,background .2s;
+}
+.lobby-panel input:focus{border-color:#9278ed;background:#fff;box-shadow:0 0 0 4px rgba(117,86,232,.11)}
+button{transition:transform .18s ease,box-shadow .18s ease,filter .18s ease}
+button:active{transform:translateY(1px) scale(.99)}
+.primary{
+  height:56px;border-radius:14px;background:linear-gradient(110deg,#7050df,#9468eb);
+  box-shadow:0 10px 22px rgba(117,86,232,.24);font-size:13px;letter-spacing:.6px;
+}
+.primary:hover{box-shadow:0 14px 28px rgba(117,86,232,.32);filter:brightness(1.04)}
+.join-row{margin-top:2px}
+.join-row input{height:54px;font-weight:900;letter-spacing:3px}
+.secondary{border-radius:14px;background:#eeebff;color:#6e52d6;font-size:12px;letter-spacing:.8px}
+.secondary:hover{background:#e6e0ff}
+.fineprint{color:#9099ac;font-size:10px;margin-top:17px}
+.error{margin:10px 0 0}
+.how{width:min(100%,850px);gap:14px;margin:34px auto 42px}
+.how div{
+  flex:1;min-width:190px;grid-template-columns:42px auto;column-gap:10px;
+  padding:16px 18px;border:1px solid rgba(255,255,255,.9);border-radius:17px;
+  background:rgba(255,255,255,.62);box-shadow:0 8px 24px rgba(37,51,91,.045);
+  font-size:23px;
+}
+.how b{font-size:12px;color:#29344c}
+.how small{font-size:10px;color:#8791a6}
+.server-status{
+  top:18px;right:clamp(14px,3vw,36px);padding:10px 15px;
+  border:1px solid rgba(255,255,255,.95);background:rgba(255,255,255,.88);
+  backdrop-filter:blur(14px);box-shadow:0 8px 25px rgba(35,48,85,.09);
+  font-size:10px;text-transform:uppercase;letter-spacing:.6px;
+}
+.status-online{color:#16845f}
+.status-waking{color:#a66a12}
+.status-offline{color:#bd4141}
+
+/* In-game layout */
+#game{max-width:1500px}
+.topbar{
+  height:68px;padding:0 20px;margin:4px 0 20px;border:1px solid rgba(255,255,255,.9);
+  border-radius:19px;background:rgba(255,255,255,.78);backdrop-filter:blur(16px);
+  box-shadow:0 8px 28px rgba(37,51,91,.06);
+}
+.mini-brand{font-size:19px;letter-spacing:-.6px}
+.room-pill{padding:10px 12px;border-color:#e8eaf3;background:#f8f9fd;border-radius:12px}
+.room-pill b{font-size:15px;color:#27334b}
+.room-pill button{border-radius:8px;padding:7px 10px}
+.quiet{padding:10px 14px;border-radius:10px;font-size:11px}
+.quiet:hover{background:#fff0ef;color:#d65c54}
+.game-layout{grid-template-columns:285px minmax(0,1fr);gap:20px}
+.sidebar{gap:15px}
+.sidebar .panel{
+  padding:20px;border-radius:20px;border:1px solid rgba(255,255,255,.95);
+  background:rgba(255,255,255,.88);box-shadow:0 10px 30px rgba(37,51,91,.06);
+}
+.eyebrow{font-size:10px;letter-spacing:1.8px;color:#8c83b7}
+.players{gap:9px}
+.player{
+  padding:9px 10px;border:1px solid #eef0f6;border-radius:13px;
+  background:#fbfcff;font-size:12px;
+}
+.avatar{width:36px;height:36px;border-radius:12px;font-size:18px}
+.player small{font-size:9px;letter-spacing:.6px;color:#9aa2b3;margin-top:2px}
+.controls p:not(.eyebrow),.objective>p:not(.eyebrow){font-size:11px;color:#7f8aa0;line-height:1.6}
+kbd{background:#f7f8fc;border-color:#e4e8f1;border-bottom-color:#d7dce9;border-radius:8px;padding:7px 9px;font-size:10px;color:#59647b}
+.space-key kbd{padding:7px 44px}
+.objective>b{display:block;font-size:15px;margin:7px 0}
+.checkpoint{color:#7f8aa0;font-weight:800}
+.checkpoint b{color:#7556e8}
+.hud{
+  border:1px solid rgba(255,255,255,.95);border-radius:17px;padding:14px 20px;
+  background:rgba(255,255,255,.88);box-shadow:0 8px 25px rgba(37,51,91,.055);
+}
+.hud div{min-width:100px}
+.hud small{font-size:9px;color:#929bb0;letter-spacing:1.2px}
+.hud b{font-size:17px;color:#26334c}
+.canvas-wrap{
+  border:8px solid rgba(255,255,255,.96);border-radius:22px;
+  box-shadow:0 18px 50px rgba(37,51,91,.12),0 2px 8px rgba(37,51,91,.05);
+}
+.overlay{background:rgba(22,32,55,.42);backdrop-filter:blur(3px)}
+.overlay-card{
+  border:1px solid rgba(255,255,255,.9);border-radius:22px;padding:30px;
+  box-shadow:0 22px 65px rgba(15,25,49,.24);
+}
+.overlay-card h2{color:#25324a;letter-spacing:-.5px}
+.overlay-card p{font-size:13px;color:#7b879c}
+.big-emoji{font-size:46px;margin-bottom:5px}
+.game-foot{color:#8590a5;font-size:10px;padding:14px 5px}
+.toast{z-index:40;border:1px solid rgba(255,255,255,.16);box-shadow:0 12px 35px rgba(18,28,50,.24);border-radius:12px}
+.mobile-controls button{border-radius:13px;box-shadow:0 4px 12px rgba(37,51,91,.07)}
+#mobileBlast{background:linear-gradient(110deg,#7050df,#9468eb);box-shadow:0 8px 18px rgba(117,86,232,.2)}
+@media(max-width:900px){
+  .game-layout{grid-template-columns:1fr}
+  .sidebar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .objective{grid-column:1/-1}
+}
+@media(max-width:600px){
+  .screen{padding:14px}
+  .brand{margin-top:72px;gap:13px}
+  .logo{width:65px;height:65px;border-radius:21px;font-size:36px}
+  .brand h1{font-size:clamp(36px,10vw,52px);letter-spacing:-2px}
+  .tagline{max-width:320px;margin:14px auto 25px}
+  .lobby-panel{padding:24px 19px;border-radius:21px}
+  .how{margin:22px auto 28px;gap:9px}
+  .how div{min-width:100%;padding:13px 15px}
+  .server-status{position:fixed;top:10px;right:10px;margin:0;font-size:9px}
+  .topbar{height:auto;min-height:58px;padding:10px 12px;gap:7px;border-radius:15px}
+  .mini-brand{font-size:15px}
+  .room-pill{padding:8px}
+  .room-pill b{font-size:13px}
+  .game-layout{gap:12px}
+  .sidebar{gap:10px}
+  .sidebar .panel{padding:14px;border-radius:16px}
+  .hud{padding:10px 12px;border-radius:13px}
+  .hud div{min-width:0}
+  .hud b{font-size:13px}
+  .hud small{font-size:8px;letter-spacing:.7px}
+  .canvas-wrap{border-width:5px;border-radius:15px}
+}
+@media(max-width:390px){
+  .room-pill button{display:none}
+  .sidebar{grid-template-columns:1fr}
+  .objective{grid-column:auto}
+  .game-foot{font-size:9px}
+}

@@ -5,7 +5,7 @@ const crypto = require('crypto');
 
 const app = express();
 const server = http.createServer(app);
-const allowedOrigins = (process.env.CLIENT_URL || '').split(',').map(value => value.trim().replace(/\\/+$/, '')).filter(Boolean);
+const allowedOrigins = (process.env.CLIENT_URL || '').split(',').map(value => value.trim()).filter(Boolean);
 const io = new Server(server, {
   path: '/socket.io',
   transports: ['websocket'],

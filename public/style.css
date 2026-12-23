@@ -177,3 +177,6 @@ kbd{background:#f7f8fc;border-color:#e4e8f1;border-bottom-color:#d7dce9;border-r
   .objective{grid-column:auto}
   .game-foot{font-size:9px}
 }
+
+/* Room actions become available after the real-time connection succeeds. */
+#createBtn:disabled,#joinBtn:disabled{opacity:.55;cursor:not-allowed;transform:none;box-shadow:none}

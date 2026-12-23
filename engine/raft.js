@@ -5,7 +5,7 @@
 const STEP=1/60;
 const HULL={radius:51};
 const MAX_SPEED=185, MAX_SPIN=2.6;
-const COLORS=['#f5a623','#70d6ff','#c77dff','#8be28b'];
+const COLORS=['#ffaf53','#70dcff','#e6a1ff','#91ed92'];
 const WORLD={width:1800,height:1100};
 const COURSE={
   walls:[
@@ -41,8 +41,24 @@ function createRaft(spawn=START){
   return {x:spawn.x,y:spawn.y,angle:spawn.angle||0,vx:0,vy:0,omega:0,
     hull:100,roll:0,pitch:0,damageCooldown:0,sinking:0,respawnShield:0};
 }
+function resetRider(p){
+  Object.assign(p,{gas:100,input:blankInput(),aimX:1,aimY:0,thrust:0,exhausted:false,
+    inputAge:0,waveUntil:0,nextWave:0,slapReady:0,flinchUntil:0,messUntil:0,releaseRequired:false});
+}
 function createPlayer(id,name,color){
-  return {id,name,color,gas:100,ready:true,input:blankInput(),aimX:1,aimY:0,thrust:0,exhausted:false,inputAge:0};
+  const p={id,name,color,ready:true};
+  resetRider(p);
+  return p;
+}
+// A slap is a brief visual gag. The target always keeps control of their aim.
+function slap(room,from,to){
+  if(!room?.started||room.finished||room.raft.sinking||from===to)return;
+  const actor=room.players.get(from),target=room.players.get(to);
+  const t=room.elapsed;
+  if(!actor||!target||actor.slapReady>t||actor.messUntil>t||target.flinchUntil>t)return;
+  actor.slapReady=t+2;
+  target.flinchUntil=t+.85;
+  return {from,to};
 }
 function createRoom(code,hostId,practice=false){
   return {code,hostId,practice,players:new Map(),raft:createRaft(),started:false,finished:false,
@@ -50,7 +66,7 @@ function createRoom(code,hostId,practice=false){
 }
 function reset(room){
   room.raft=createRaft();room.started=true;room.finished=false;room.checkpoint=0;room.elapsed=0;room.tick=0;room.crashes=0;
-  for(const p of room.players.values()){p.gas=100;p.thrust=0;p.exhausted=false;p.input=blankInput();p.waveUntil=p.nextWave=0;p.inputAge=0;p.aimX=1;p.aimY=0;}
+  for(const p of room.players.values())resetRider(p);
 }
 function seat(index,count){
   if(count===1)return {x:-41,y:0};
@@ -117,7 +133,7 @@ function step(room,dt=STEP,course=COURSE,world=WORLD){
     if(r.sinking===0){
       const cp=course.checkpoints[room.checkpoint-1]||START;
       room.raft=createRaft(cp);room.raft.respawnShield=1.4;room.crashes++;
-      for(const p of room.players.values()){p.gas=100;p.thrust=0;p.exhausted=false;p.input=blankInput();}
+      for(const p of room.players.values())resetRider(p);
       room.elapsed+=3;
       events.push({type:'respawn',checkpoint:room.checkpoint});
     }
@@ -139,13 +155,21 @@ function step(room,dt=STEP,course=COURSE,world=WORLD){
       const a=old+clamp(d,-12*dt,12*dt);p.aimX=Math.cos(a);p.aimY=Math.sin(a);
     }
     if(p.gas<=.01)p.exhausted=true;
-    if(p.exhausted&&p.gas>=24)p.exhausted=false;
+    if(!inp.blast||inp.power<.9)p.releaseRequired=false;
+    if(p.exhausted&&p.gas>=24&&room.elapsed>=p.messUntil)p.exhausted=false;
     const active=inp.blast&&mag>.08&&inp.power>.01&&!p.exhausted&&p.gas>0;
-    const target=active?inp.power:0;
+    const target=active?(p.releaseRequired?.68:inp.power):0;
     p.thrust+=clamp(target-p.thrust,-dt*5,dt*3.4);
     if(!active&&p.exhausted)p.thrust=0;
     if(active){
       p.gas=Math.max(0,p.gas-(9+15*p.thrust*p.thrust)*dt);
+      // Only running dry at full throttle causes an accident. Latch until
+      // release so holding boost falls back to regular thrust.
+      if(p.gas<=.01&&target>=.9){
+        p.gas=0;p.thrust=0;p.exhausted=true;p.releaseRequired=true;
+        p.messUntil=room.elapsed+1.65;
+        events.push({type:'accident',id:p.id});
+      }
     }else p.gas=Math.min(100,p.gas+21*dt);
     const force=285*p.thrust*(.48+.52*Math.sqrt(p.gas/100))/count;
     const dx=p.aimX*force,dy=p.aimY*force;
@@ -181,4 +205,4 @@ function step(room,dt=STEP,course=COURSE,world=WORLD){
   }
   return events;
 }
-module.exports={STEP,WORLD,COURSE,START,COLORS,HULL,cleanInput,createRoom,createRaft,createPlayer,reset,step,wallContact,circleContact,hazardAt,currentAt,seat};
+module.exports={slap,STEP,WORLD,COURSE,START,COLORS,HULL,cleanInput,createRoom,createRaft,createPlayer,reset,step,wallContact,circleContact,hazardAt,currentAt,seat};

@@ -30,6 +30,11 @@ test('two clients share a room, propel the raft, and refill gas',async()=>{
     assert.equal((await a.timeout(2000).emitWithAck('create-room',{name:'Duplicate'})).ok,false);
     b.emit('start-game');await wait(100);assert.equal(host.started,false);
     a.emit('start-game');await until(()=>host.started&&crew.started);
+    const slaps=[];
+    b.on('slap',event=>slaps.push(event));
+    a.emit('slap',a.id);a.emit('slap',b.id);a.emit('slap',b.id);
+    await until(()=>crew.players[1].hit&&host.players[0].slapWait>0);
+    assert.deepEqual(slaps,[{from:a.id,to:b.id}]);
     const x=host.raft.x;
     a.emit('input',{x:1,y:0,blast:true});b.emit('input',{x:1,y:0,blast:true});
     await until(()=>host.raft.x>x+40&&host.players.every(p=>p.gas<95));

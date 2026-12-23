@@ -14,3 +14,163 @@
 #waveBtn{width:100%;padding:9px 3px;border-radius:10px;background:#dbf88e;color:#173329;font-weight:900;margin-top:9px;font-size:12px}
 #waveBtn.reply{background:#ffce66;box-shadow:0 0 14px #ffce6666}
 #waveBtn:disabled{background:#375549;color:#dbedce}
+
+/* Hippo crew */
+:root{--ink:#261936;--cream:#fffae9;--pop:#deff67;--berry:#ff7366;--panel:#251c37f2;--lime:var(--pop)}
+.lobby-shade{background:linear-gradient(90deg,#251934b8,transparent 63%),linear-gradient(0deg,#15355273,transparent 28%)}
+.lobby-content{padding-top:clamp(38px,6vh,88px)}
+.wordmark{color:var(--cream);-webkit-text-stroke:.055em var(--ink);paint-order:stroke fill;text-shadow:0 .055em 0 var(--ink),.03em .07em 0 var(--ink);font-size:clamp(86px,min(11vw,16vh),157px);line-height:.79;letter-spacing:-.02em}
+.wordmark span,.mini-brand b{color:var(--pop)}
+.wordmark i{color:var(--berry)}
+.tagline{color:white;text-shadow:1px 2px 4px #241d34;font-weight:900;line-height:1.3;margin:22px 0;font-size:18px}
+.panel,.hud-card,.crew-panel,.gas-hud,.overlay-card,.room-pill,.quiet,.server-status,.toast,#feed{
+  background:var(--panel);border:2px solid var(--ink);border-radius:17px;box-shadow:0 4px 0 #21173152;color:var(--cream)
+}
+.server-status{border-radius:50px;color:#ffda77}
+.status-online{color:#b6fb8a}.status-offline{color:#ff978b}
+.panel{padding:18px 21px}
+.panel input{background:#130f20;border:1px solid #725f84;padding:11px}
+.lobby-panel label,.hint,.hud-card small,.player small,.crew-panel h3,.control-hint,.overlay p,.separator,.fineprint,.gas-heading{color:#e5ddf3}
+.primary,.secondary,.practice-button,.room-pill button,#waveBtn,#slapBtn{color:var(--ink);font-weight:900;border-radius:12px}
+.primary{background:var(--pop);box-shadow:0 4px 0 #92b820}
+.secondary,.room-pill button{background:#ffce62}
+.practice-button{background:#51426b;color:white;border:0}
+.lobby-bottom{bottom:14px;text-shadow:0 1px 4px #131025}
+.game-hud{pointer-events:none;top:72px;gap:0;background:var(--panel);border-radius:19px;padding:8px 0;box-shadow:0 4px 0 #21173140}
+.hud-card{border:0;box-shadow:none;background:transparent;padding:0 17px}
+.hud-card b{font-size:18px}
+.hud-card.route{border-inline:1px solid #ffffff38;border-radius:0;min-width:150px}
+.meter,.gas-track{background:#100c20}
+.crew-panel{top:73px;padding:13px;width:186px}
+.crew-panel h3{margin-bottom:4px}
+.player small{font-size:10px}
+.player .avatar{font-size:21px;font-weight:900}
+.overlay{padding-bottom:6vh}
+.overlay-card{max-width:350px}
+.overlay-card h2{color:var(--pop);margin:0}
+.overlay p{margin-top:5px}
+.gas-hud{width:min(390px,80%);bottom:20px;padding:11px 16px}
+.gas-heading{font-size:12px}
+#gasLabel,.gas-heading>span:first-child{color:var(--pop)}
+#thrustLabel{font-size:11px}
+.gas-track{margin:6px 0;border-radius:6px;height:17px;position:relative}
+.gas-track i{background:var(--pop)}
+.gas-track:not(.hull-track):after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 2px),#180e2f99 calc(10% - 2px) 10%)}
+.gas-hud .hull-heading{width:46%;font-size:10px;margin-top:8px}
+.gas-hud .hull-heading span{color:#ffcf72}
+.hull-track{width:46%;height:6px;margin-top:3px}
+.hull-track i{background:#ffcf72}
+#aimLabel{position:absolute;right:16px;top:52px;font-size:13px;color:var(--mine);font-weight:900}
+.warning #thrustLabel,.mess #thrustLabel{color:#ff9d87}
+.warning .gas-track:not(.hull-track) i,.mess .gas-track:not(.hull-track) i{background:#ff635c}
+.warning .gas-hud{border-color:#ff734a}
+.control-hint{margin-top:9px}
+.control-hint kbd,#slapBtn kbd{border:1px solid #af9cd6;border-bottom-width:2px;border-radius:6px;font-size:11px}
+#actions{position:absolute;bottom:22px;right:24px;width:158px;text-align:center;z-index:8}
+#actions button,.mobileGas button{border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);touch-action:manipulation}
+#actions button:disabled{opacity:1;background:#534563;color:#ebdffb}
+#slapBtn{display:grid;grid-template-columns:auto 1fr;align-items:center;justify-content:center;width:100%;background:#ff866d;padding:8px 11px;column-gap:7px}
+#slapBtn span{font-size:30px;grid-row:1/3}
+#slapBtn strong{font-size:17px}
+#slapBtn kbd{padding:1px 4px;border-color:var(--ink);vertical-align:middle}
+#slapBtn small,.targetHint{font-size:11px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.targetHint{display:inline-block;background:var(--panel);font-weight:900;padding:3px 9px;border-radius:12px;margin-top:10px}
+#waveBtn{background:var(--cream);color:var(--ink);padding:9px}
+#waveBtn.reply{background:var(--pop)}
+.toast,#feed{position:fixed;left:50%;top:148px;bottom:auto;max-width:90%;width:max-content;font-size:14px;padding:8px 16px;pointer-events:none;font-weight:800}
+#feed{transform:translateX(-50%);z-index:9;animation:pop .2s ease-out}
+@keyframes pop{from{transform:translateX(-50%) scale(.65)}}
+.toast{top:18px;z-index:22}
+.mobileGas{display:flex;align-items:end;gap:3px}
+.mobileGas #mobileBlast,.mobileGas #mobileBoost{width:62px;height:62px;border-radius:50%;background:var(--pop);color:var(--ink);font-size:19px;touch-action:none}
+.mobileGas #mobileBoost{background:#ffbc5a;font-size:12px;margin-bottom:29px}
+.mobileGas button:active{transform:translateY(3px)}
+@media(min-width:801px) and (max-height:755px){
+  .lobby-content{padding:30px 0 48px 6vw}.wordmark{font-size:88px}.tagline{font-size:16px;margin:13px 0}
+  .lobby-panel{padding:13px 18px}.lobby-panel input{padding:8px}.lobby-panel .primary{padding:10px}
+  .separator{margin-top:9px}.practice-button{margin-top:9px;padding:8px}
+  .game-hud{top:61px}.gas-hud{bottom:10px}
+}
+@media(max-width:900px){
+  .mini-brand{display:none}
+  .crew-panel{top:140px;left:9px;width:143px;max-height:38vh;overflow:auto}
+  .game-hud{top:87px}
+  #feed{top:145px}
+  .topbar{top:42px}
+  .server-status{top:6px;padding:6px 10px}
+  .hud-card{padding:0 10px}
+  #actions{right:10px;width:128px}
+}
+@media(pointer:coarse),(max-width:730px){
+  .mobile-controls{display:flex;bottom:10px;left:8px;right:8px}
+  .mobile-controls button{background:var(--panel);color:var(--cream)}
+  .dpad{grid-template-columns:repeat(3,42px);grid-template-rows:repeat(2,42px);gap:3px}
+  .dpad button{width:42px;height:42px}
+  .playing .crew-panel{display:none}
+  .gas-hud{bottom:107px;width:min(380px,93vw);padding:8px 12px}
+  .gas-hud .gas-track{margin:4px 0;height:11px}
+  .gas-hud .hull-track{height:4px}
+  .gas-hud .hull-heading{margin-top:5px}
+  #aimLabel{top:39px}
+  .control-hint,.targetHint,#slapBtn kbd{display:none}
+  #actions{width:92px;right:8px;bottom:186px}
+  #slapBtn{display:block;padding:5px}
+  #slapBtn span{font-size:15px;margin-right:3px}
+  #slapBtn strong{font-size:13px}
+  #slapBtn small{display:block}
+  #waveBtn{font-size:11px;padding:6px 1px}
+  .hud-card b{font-size:14px}
+  .hud-card small{font-size:8px}
+  .game-hud{gap:0;padding:6px 0}
+  .crew-panel{width:135px;padding:8px}
+  .game-scene{touch-action:none}
+}
+@media(max-width:730px){
+  .waiting .crew-panel{top:145px;left:50%;transform:translateX(-50%);width:min(94%,420px);padding:6px;max-height:none}
+  .waiting .crew-panel h3,.waiting .reserve,.waiting .player small,.waiting .avatar{display:none}
+  .waiting .players{display:flex;gap:5px;justify-content:center;text-align:center}
+  .waiting .player{padding:1px 0;white-space:nowrap}
+  .waiting .player>div:last-child{text-overflow:ellipsis;overflow:hidden}
+  .waiting .crew-panel button{margin-top:4px}
+  .waiting .hint{text-align:center;margin-top:4px}
+  #actions{bottom:192px}
+  .lobby-content{padding:55px 18px 34px;max-width:390px}
+  .lobby-bottom{display:none}
+  .wordmark{font-size:clamp(59px,16vw,88px);margin-bottom:0}
+  .lobby-panel{margin-top:clamp(140px,31vh,320px);padding:13px}
+  .lobby-panel input{padding:8px}
+  .lobby-shade{background:linear-gradient(180deg,#27162e40,transparent 50%,#2619365c)}
+  .tagline{display:none}
+}
+@media(max-height:560px) and (orientation:landscape){
+  .screen.game{min-height:300px}
+  .topbar{top:5px;left:6px;gap:4px;padding-right:0}
+  .room-pill,.quiet{font-size:9px;padding:7px;border-radius:10px}
+  .room-pill b{font-size:11px;margin:0 4px}
+  .room-pill button{font-size:9px;padding:3px}
+  .mini-brand,.playing .room-pill button,.control-hint,.targetHint,.game-hud .hud-card:last-child,.playing .crew-panel{display:none}
+  .waiting .crew-panel{top:49px;width:150px;max-height:75vh;left:6px;transform:none;overflow:auto}
+  .waiting .players{display:block}
+  .server-status{right:7px;top:6px;padding:6px;font-size:9px}
+  .game-hud{top:4px;padding:4px}
+  .hud-card b{font-size:13px}.hud-card small{font-size:8px}
+  .hud-card.route{min-width:0;border-right:none}
+  .hud-card{padding:0 8px;min-width:0}
+  .toast,#feed{top:50px;font-size:11px;padding:4px 8px}
+  #actions{bottom:auto;top:50px;width:106px;right:6px}
+  #slapBtn{display:block;padding:4px}#slapBtn strong,#slapBtn span{font-size:14px}
+  #slapBtn kbd{display:none}#slapBtn small{display:block}
+  #waveBtn{font-size:10px;padding:5px}
+  .gas-hud{bottom:7px;width:clamp(175px,39vw,330px);padding:6px 10px}
+  .gas-heading,#thrustLabel,.gas-hud .hull-heading{font-size:9px}
+  .gas-hud .hull-heading{margin-top:4px}
+  .gas-hud .gas-track{height:7px;margin:2px 0}
+  .gas-hud .hull-track{height:4px}
+  #aimLabel{top:28px;font-size:11px}
+  .overlay{place-items:end center;padding:5px}
+  .overlay-card{padding:6px 9px;max-width:49vw}
+  .overlay h2{font-size:16px}
+  .overlay p{font-size:10px;margin:3px 0 0}
+  .lobby-panel{margin-top:20px}
+}
+.graphics-notice{pointer-events:none;bottom:auto;top:10px;right:190px}@media(max-width:900px){.graphics-notice{left:6px;right:auto;top:6px;padding:5px;font-size:9px}}@media(max-height:560px) and (orientation:landscape){.graphics-notice{display:none}}

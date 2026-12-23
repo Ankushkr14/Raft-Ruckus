@@ -76,3 +76,39 @@ test('round tube clears corners, has constant radius and balanced crew positions
     for(const k of ['x','y'])assert(Math.abs(seats.reduce((a,p)=>a+p[k],0))<1e-9);
   }
 });
+
+test('slaps require two real riders, are rate limited and leave steering alone',()=>{
+  const r=setup(3),p=r.players.get('p1');
+  input(p,0,-1);
+  assert(!E.slap(r,'p1','p1'));
+  assert(!E.slap(r,'p1','missing'));
+  assert.deepEqual(E.slap(r,'p0','p1'),{from:'p0',to:'p1'});
+  assert(!E.slap(r,'p2','p1'));
+  assert(!E.slap(r,'p0','p2'));
+  assert.equal(p.input.y,-1);
+  run(r,2.1);
+  assert(E.slap(r,'p0','p2'));
+  reset(r);
+  assert(E.slap(r,'p0','p1'));
+  r.raft.sinking=1;
+  assert(!E.slap(r,'p1','p0'));
+  r.raft.sinking=0;r.finished=true;
+  assert(!E.slap(r,'p1','p0'));
+});
+test('only boosting to empty makes a mess, with one event per held boost',()=>{
+  const r=setup(2),[a,b]=r.players.values(),events=[];
+  for(let i=0;i<600;i++){
+    input(a,1,0,1);input(b,1,0,.68);
+    events.push(...step(r,STEP,empty,world));
+  }
+  assert.deepEqual(events.filter(e=>e.type==='accident'),[{type:'accident',id:a.id}]);
+  assert(a.releaseRequired&&a.thrust<=.68);
+  run(r,2,()=>input(a,1,0,1,false));
+  assert(!a.releaseRequired&&!a.exhausted);
+  a.gas=.1;
+  input(a,1,0);
+  assert(step(r,STEP,empty,world).some(e=>e.type==='accident'));
+  assert.equal(a.thrust,0);
+  assert(a.messUntil>r.elapsed);
+  reset(r);assert(!a.messUntil&&!a.releaseRequired);
+});

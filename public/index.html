@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Raft Ruckus — The Great Gassy Getaway</title>
 <meta name="description" content="A chaotic cooperative browser game. One raft, up to four friends, and a very unusual engine.">
-<link rel="stylesheet" href="/style.css?v=6">
+<link rel="stylesheet" href="/style.css?v=7">
 </head>
 <body>
 <div id="serverStatus" class="server-status status-waking" role="status" aria-live="polite"><span class="status-dot"></span><span id="serverStatusText">Connecting to game server…</span></div>
@@ -13,7 +13,7 @@
   <div class="lobby-shade"></div>
   <section class="lobby-content">
     <div class="wordmark">RAFT<br><span>RUCKUS</span><i>!</i></div>
-    <p class="tagline">One ring. No paddles.<br>Just your crew and a whole lot of gas.</p>
+    <p class="tagline">Four hippos. One raft.<br>Whatever you do, don’t push too hard.</p>
     <div class="panel lobby-panel">
       <label for="playerName">YOUR NICKNAME</label>
       <input id="playerName" maxlength="16" placeholder="Captain Stinky" value="Player" autocomplete="nickname">
@@ -24,7 +24,7 @@
       <p class="fineprint">2–4 players • Free • No downloads</p>
     </div>
   </section>
-  <div class="lobby-bottom"><span>W A S D OR CLICK — AIM</span><span>SPACE — BLAST • SHIFT — FULL POWER</span><span>🌿 MUDSKIPPER MARSH</span></div>
+  <div class="lobby-bottom"><span>W A S D OR CLICK — AIM</span><span>SPACE — BLAST • SHIFT — FULL POWER</span><span>F — BUTT SLAP • E — WAVE</span></div>
 </main>
 <main id="game" class="screen game hidden">
   <div class="scene game-scene" id="gameScene"><canvas id="gameCanvas" width="900" height="550" aria-label="Course overview"></canvas></div>
@@ -34,14 +34,20 @@
     <div class="hud-card route"><small>MUDSKIPPER MARSH</small><b id="checkpointLabel">0 / 3</b><div class="meter"><i id="progressBar"></i></div></div>
     <div class="hud-card"><small>CREW</small><b id="crewStatus">WAITING</b></div>
   </div>
-  <aside class="crew-panel"><h3>YOUR CREW</h3><div id="players" class="players"></div><button id="waveBtn" class="hidden" title="Wave back within 2 seconds to recover up to 12 gas each">Wave · E</button><button id="startBtn" class="primary hidden">START COURSE</button><p id="waitText" class="hint">Waiting for the crew…</p></aside>
+  <aside class="crew-panel"><h3>YOUR CREW</h3><div id="players" class="players"></div><button id="startBtn" class="primary hidden">START COURSE</button><p id="waitText" class="hint">Waiting for the crew…</p></aside>
+  <div id="feed" role="status" class="hidden"></div>
+  <div id="actions" class="hidden">
+    <button id="slapBtn" title="Slap the next hippo or tap a hippo to pick your target"><span>✋</span><strong>SLAP <kbd>F</kbd></strong><small id="slapTarget"></small></button>
+    <button id="waveBtn" class="hidden" title="Wave back within 2 seconds to recover up to 12 gas each">Wave · E</button>
+    <small class="targetHint">Or tap a hippo</small>
+  </div>
   <div id="overlay" class="overlay"><div class="overlay-card"><div class="big-emoji">🛶</div><h2>CREW ASSEMBLE!</h2><p>Invite your friends to join the raft.</p></div></div>
-  <div class="gas-hud"><div class="gas-heading"><span>💨 GAS RESERVE</span><b id="gasLabel">100%</b></div><div class="gas-track"><i id="gasBar"></i></div><div class="gas-heading hull-heading"><span>🛶 HULL INTEGRITY</span><b id="hullLabel">100%</b></div><div class="gas-track hull-track"><i id="hullBar"></i></div><div class="thrust-line"><span id="aimLabel">AIM ↑</span><span id="thrustLabel">THRUST 0%</span></div><div class="control-hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or click to aim <kbd>SPACE</kbd> Blast <kbd>SHIFT</kbd> Full</div></div>
-  <div class="mobile-controls"><div class="dpad"><button data-dir="up">▲</button><button data-dir="left">◀</button><button data-dir="down">▼</button><button data-dir="right">▶</button></div><button id="mobileBlast">💨<small>BOOST</small></button></div>
+  <div class="gas-hud"><div class="gas-heading"><span>YOUR GAS</span><span id="thrustLabel">THRUST 0%</span><b id="gasLabel">100%</b></div><div class="gas-track"><i id="gasBar"></i></div><div class="gas-heading hull-heading"><span>RAFT</span><b id="hullLabel">100%</b></div><div class="gas-track hull-track"><i id="hullBar"></i></div><span id="aimLabel">AIM ↑</span><div class="control-hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Aim　<kbd>SPACE</kbd> Fart　<kbd>SHIFT</kbd> Boost</div></div>
+  <div class="mobile-controls"><div class="dpad"><button data-dir="up">▲</button><button data-dir="left">◀</button><button data-dir="down">▼</button><button data-dir="right">▶</button></div><div class="mobileGas"><button id="mobileBlast">💨<small>FART</small></button><button id="mobileBoost">BOOST</button></div></div>
   <div id="graphicsNotice" class="graphics-notice hidden">3D unavailable — using course overview</div>
 </main>
 <div id="toast" class="toast" role="status"></div>
-<script src="/game.js?v=6"></script>
-<script type="module" src="/scene.js?v=6"></script>
+<script src="/game.js?v=7"></script>
+<script type="module" src="/scene.js?v=7"></script>
 </body>
 </html>

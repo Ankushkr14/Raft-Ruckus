@@ -19,7 +19,9 @@ Raft Ruckus is a 3D browser-based multiplayer party game where you and your frie
 1. Open the game and enter a player name.
 2. Create a room or join one using a friend's room code.
 3. Get your crew together.
-4. Use WASD (or arrow keys) to aim, and hold Space to propel the raft. Teamwork is the key.
+4. Aim with WASD (or arrow keys), hold Space to blast, and hold Shift for full power. Release to refill gas.
+
+Use solo practice to get comfortable before playing with friends.
 
 **Best played with friends.** Communication helps. Panic is optional.
 

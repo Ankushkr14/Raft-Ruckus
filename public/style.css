@@ -3,3 +3,6 @@
 /* A render of the original marsh scene is visible during loading or without WebGL. */
 .lobby-scene{background:#529b82 url('/marsh-preview.jpg') center center/cover no-repeat}
 .game-scene #gameCanvas{background:#176457}
+.practice-button{width:100%;margin-top:12px;padding:10px;border:1px solid #c4e6a94c;border-radius:9px;background:#2a493a;color:#d9ecbc;font-weight:900;font-size:11px;letter-spacing:.7px}
+.hull-heading{margin-top:8px;color:#ffe3ad}.hull-track{height:8px;margin-bottom:7px}.hull-track i{background:linear-gradient(90deg,#dc9b49,#ffdb83)}.hull-track i.danger{background:#ee594d}.thrust-line{display:flex;justify-content:space-between;color:#baddb3;font-weight:900;letter-spacing:.5px;font-size:10px;margin-bottom:9px}
+@media(pointer:coarse),(max-width:600px){.gas-hud{bottom:126px}.thrust-line{margin-bottom:0}.hull-heading{font-size:10px}.gas-heading{font-size:10px}}

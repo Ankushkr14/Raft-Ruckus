@@ -85,13 +85,13 @@ function init(THREE){
   }
   // Scenery is deliberately original; obstacles use the exact collision coordinates.
   const courseGroup=group(scene);
-  let hazards=[],checkpoints=[],courseKey='';
+  let hazards=[],checkpoints=[],currents=[],courseKey='';
   const demoCourse={walls:[{x:350,y:0,w:70,h:340},{x:350,y:620,w:70,h:480}],hazards:[{x:615,y:690,r:36,phase:0}],checkpoints:[{x:465,y:420}],finish:{x:1690,y:550,w:34,h:230}};
   function buildCourse(course){
     const key=JSON.stringify(course);if(key===courseKey)return;
     courseKey=key;
     while(courseGroup.children.length){const obj=courseGroup.children[0];obj.traverse(o=>{if(o.isSprite){o.material.map?.dispose();o.material.dispose()}});courseGroup.remove(obj)}
-    hazards=[];checkpoints=[];
+    hazards=[];checkpoints=[];currents=[];
     for(const w of course.walls){
       const p=worldPos(w.x+w.w/2,w.y+w.h/2),g=group(courseGroup,p.x,0,p.z),width=w.h/MAP,depth=w.w/MAP;
       box(g,mats.soil,0,.45,0,width,.90,depth);box(g,mats.grass,0,1.0,0,width,.25,depth);
@@ -100,6 +100,16 @@ function init(THREE){
         rock(g,mats.stone,x,.2,depth*.46,.9,.5,.45);rock(g,mats.grass,x,1.15,0,.65,.25,.60);
         if(i%3===0 && width>3)tree(g,x,-.2,.55+rand()*.28);
         else if(i%3===1)reeds(g,x,.4,.8);
+      }
+    }
+    // Moving streaks make crosscurrents readable before players enter them.
+    const streamMat=new THREE.MeshBasicMaterial({color:0xe7f6cf,transparent:true,opacity:.46,depthWrite:false});
+    for(const zone of course.currents||[]){
+      for(let i=0;i<18;i++){
+        const x=zone.x+rand()*zone.w,y=zone.y+rand()*zone.h,p=worldPos(x,y);
+        const line=mesh(geo.box,streamMat,courseGroup,p.x,.025,p.z,.07,.012,.95);
+        line.rotation.y=-Math.atan2(zone.vy,zone.vx);
+        currents.push({line,zone,x,y,phase:rand()*8});
       }
     }
     const hazardMat=mat(0xb84f42),spikeMat=mat(0xedd5a0);
@@ -112,8 +122,8 @@ function init(THREE){
     for(let i=0;i<course.checkpoints.length;i++){
       const cp=course.checkpoints[i],p=worldPos(cp.x,cp.y),g=group(courseGroup,p.x,0,p.z);
       const ringMat=mat(0xffdf83,{emissive:0x806024,emissiveIntensity:.65});
-      const ring=mesh(new THREE.TorusGeometry(1.4,.09,8,40),ringMat,g,0,.06,0);ring.rotation.x=-Math.PI/2;
-      for(let side of [-1,1]){cylinder(g,mats.woodDark,side*1.7,.63,0,.15,1.3);ball(g,ringMat,side*1.7,1.3,0,.23)}
+      const ring=mesh(new THREE.TorusGeometry(2.85,.09,8,40),ringMat,g,0,.06,0);ring.rotation.x=-Math.PI/2;
+      for(let side of [-1,1]){cylinder(g,mats.woodDark,side*3.05,.63,0,.15,1.3);ball(g,ringMat,side*3.05,1.3,0,.23)}
       const sign=label('GATE '+(i+1),'#fff4c2','#526338',.65);sign.position.y=2.2;g.add(sign);checkpoints.push(ringMat);
     }
     const f=course.finish,p=worldPos(f.x,f.y),gate=group(courseGroup,p.x,0,p.z),half=f.h/(2*MAP);
@@ -168,10 +178,10 @@ function init(THREE){
     const m=mat(0xc5e77a,{transparent:true,opacity:0,depthWrite:false});
     const o=mesh(geo.sphere,m,scene,0,0,0,.15);o.visible=false;puffs.push({o,life:0,velocity:new THREE.Vector3()});
   }
-  function puff(position,dx,dz){
+  function puff(position,dx,dz,power=1){
     const p=puffs.find(p=>p.life<=0);if(!p)return;
     p.life=.75+rand()*.4;p.o.visible=true;p.o.position.copy(position);p.o.position.y=.45+rand()*.3;
-    p.velocity.set(dx*2.8+(rand()-.5),.35+rand()*.5,dz*2.8+(rand()-.5));p.o.scale.setScalar(.15);p.o.material.opacity=.75;
+    p.velocity.set(dx*(1.7+power*2.3)+(rand()-.5),.35+rand()*.5,dz*(1.7+power*2.3)+(rand()-.5));p.o.scale.setScalar(.15);p.o.material.opacity=.75;
   }
   let latest=null,inGame=false,host=null,drawn=new THREE.Vector3(0,0,-4.4),angle=0,prev=performance.now(),acc=0,contextLost=false;
   renderer.domElement.addEventListener('webglcontextlost',event=>{event.preventDefault();contextLost=true;renderer.domElement.style.display='none';document.getElementById('gameCanvas').style.display='block';notice.classList.remove('hidden');window.raft3D=null});
@@ -196,20 +206,32 @@ function init(THREE){
     const diff=Math.atan2(Math.sin(targetAngle-angle),Math.cos(targetAngle-angle));
     angle+=diff*(1-Math.exp(-delta*8));
     boat.position.copy(drawn);boat.position.y=.035+Math.sin(t*2.3)*.04;
-    boat.rotation.set(Math.sin(t*1.7)*.02,angle,Math.sin(t*2.2)*.03);
+    const sinking=s?.raft.sinking||0;
+    if(sinking)boat.position.y-=1.45*(1-sinking/1.25);
+    boat.rotation.set(Math.sin(t*1.7)*.02+(s?.raft.pitch||0),angle,Math.sin(t*2.2)*.03+(s?.raft.roll||0));
+    wake.scale.set(1.6+Math.min(1.4,Math.hypot(s?.raft.vx||0,s?.raft.vy||0)/110),1,2.5);
+    wake.visible=!sinking;
     boat.updateMatrixWorld(true);
     acc+=delta;
     const emit=acc>.085;if(emit)acc=0;
     for(const c of crew.values()){
-      const p=c.player,input=p.input||{}, ix=Number(input.x)||0,iy=Number(input.y)||0;
-      const active=s?!!(s.started&&input.blast&&p.gas>0&&Math.hypot(ix,iy)>.1):Math.sin(t*1.5+c.g.position.x)>0.85;
-      c.tag.visible=!!s;c.body.position.y=active?.055+Math.sin(t*20)*.04:Math.sin(t*2+c.g.position.z)*.022;
-      c.body.rotation.x=active?-.14:0;
-      c.arrow.visible=!!(s&&Math.hypot(ix,iy)>.1);c.arrow.position.set(iy*.75,.62,-ix*.75);c.arrow.rotation.set(Math.PI/2,0,Math.atan2(iy,ix)+Math.PI);
-      if(active&&emit){const wp=c.g.getWorldPosition(new THREE.Vector3());puff(wp,s?-iy:0,s?ix:1)}
+      const p=c.player,input=p.input||{}, ix=p.aimX??Number(input.x??1),iy=p.aimY??Number(input.y??0);
+      const power=p.thrust??(input.blast?1:0),active=s?!!(s.started&&!s.raft.sinking&&power>.1):Math.sin(t*1.5+c.g.position.x)>0.85;
+      c.tag.visible=!!s;c.body.position.y=active?.045+Math.sin(t*20)*.055*power:Math.sin(t*2+c.g.position.z)*.022;
+      c.body.rotation.x=active?-.18*power:0;
+      const localYaw=-Math.atan2(iy,ix)-angle;
+      if(s)c.body.rotation.y=localYaw;
+      c.arrow.visible=!!(s&&Math.hypot(ix,iy)>.1&&!s.raft.sinking);
+      const dir=new THREE.Vector3(-Math.sin(localYaw),0,-Math.cos(localYaw));
+      c.arrow.position.copy(dir.clone().multiplyScalar(.78));c.arrow.position.y=.64;
+      c.arrow.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir);
+      c.arrow.scale.set(.16+.08*power,.45+.3*power,.16+.08*power);
+      if(active&&emit){const wp=c.g.getWorldPosition(new THREE.Vector3());puff(wp,s?-iy:0,s?ix:1,power||.6)}
+
     }
     for(const p of puffs){if(p.life<=0)continue;p.life-=delta;p.o.visible=p.life>0;p.o.position.addScaledVector(p.velocity,delta);p.o.scale.setScalar(.16+(.98-p.life)*.65);p.o.material.opacity=Math.max(0,p.life*.7);}
-    hazards.forEach(({g,h})=>{g.position.x=(h.y+Math.sin((s?.elapsed||t)*1.4+h.phase)*45-center)/MAP;g.rotation.y=t*.35;});
+    hazards.forEach(({g,h},i)=>{const obstacle=s?.hazards?.[i];g.position.x=((obstacle?.y??(h.y+Math.sin((s?.elapsed??t)*(h.speed??1.4)+h.phase)*(h.amp??45)))-center)/MAP;g.position.z=-(obstacle?.x??h.x)/MAP;g.rotation.y=t*.35;});
+    for(const stream of currents){const z=stream.zone,elapsed=s?.elapsed??t;const x=z.x+((stream.x-z.x+elapsed*z.vx)%z.w+z.w)%z.w,y=z.y+((stream.y-z.y+elapsed*z.vy)%z.h+z.h)%z.h;const pos=worldPos(x,y);stream.line.position.set(pos.x,.026,pos.z);}
     checkpoints.forEach((m,i)=>{m.color.set(i<(s?.checkpoint||0)?0x98e584:0xffdf83);m.emissive.set(i<(s?.checkpoint||0)?0x357c3c:0x806024)});
     ripples.forEach(({ring,phase,sz})=>{ring.scale.x=sz*(1+.2*Math.sin(t*.8+phase));ring.position.y=.013+.008*Math.sin(t+phase)});
     // Camera stays oriented with the river so W always propels forward.

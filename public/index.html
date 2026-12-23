@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Raft Ruckus — The Great Gassy Getaway</title>
 <meta name="description" content="A chaotic cooperative browser game. One raft, up to four friends, and a very unusual engine.">
-<link rel="stylesheet" href="/style.css?v=3.1">
+<link rel="stylesheet" href="/style.css?v=4">
 </head>
 <body>
 <div id="serverStatus" class="server-status status-waking" role="status" aria-live="polite"><span class="status-dot"></span><span id="serverStatusText">Connecting to game server…</span></div>
@@ -18,13 +18,13 @@
       <label for="playerName">YOUR NICKNAME</label>
       <input id="playerName" maxlength="16" placeholder="Captain Stinky" value="Player" autocomplete="nickname">
       <button id="createBtn" class="primary" disabled>CREATE ROOM <span>→</span></button>
-      <div class="separator"><span>OR JOIN A FRIEND</span></div>
+      <button id="practiceBtn" class="practice-button" disabled>SOLO PRACTICE</button><div class="separator"><span>OR JOIN A FRIEND</span></div>
       <div class="join-row"><input id="roomCode" maxlength="6" placeholder="ROOM CODE" aria-label="Room code" autocomplete="off"><button id="joinBtn" class="secondary" disabled>JOIN</button></div>
       <p id="lobbyError" class="error" aria-live="polite"></p>
       <p class="fineprint">2–4 players • Free • No downloads</p>
     </div>
   </section>
-  <div class="lobby-bottom"><span>W A S D — STEER</span><span>SPACE — BLAST</span><span>🌿 MUDSKIPPER MARSH</span></div>
+  <div class="lobby-bottom"><span>W A S D — STEER</span><span>SPACE — BLAST • SHIFT — FULL POWER</span><span>🌿 MUDSKIPPER MARSH</span></div>
 </main>
 <main id="game" class="screen game hidden">
   <div class="scene game-scene" id="gameScene"><canvas id="gameCanvas" width="900" height="550" aria-label="Course overview"></canvas></div>
@@ -36,12 +36,12 @@
   </div>
   <aside class="crew-panel"><h3>YOUR CREW</h3><div id="players" class="players"></div><button id="startBtn" class="primary hidden">START COURSE</button><p id="waitText" class="hint">Waiting for the crew…</p></aside>
   <div id="overlay" class="overlay"><div class="overlay-card"><div class="big-emoji">🛶</div><h2>CREW ASSEMBLE!</h2><p>Invite your friends to join the raft.</p></div></div>
-  <div class="gas-hud"><div class="gas-heading"><span>💨 GAS RESERVE</span><b id="gasLabel">100%</b></div><div class="gas-track"><i id="gasBar"></i></div><div class="control-hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Direction <kbd>SPACE</kbd> Boost</div></div>
+  <div class="gas-hud"><div class="gas-heading"><span>💨 GAS RESERVE</span><b id="gasLabel">100%</b></div><div class="gas-track"><i id="gasBar"></i></div><div class="gas-heading hull-heading"><span>🛶 HULL INTEGRITY</span><b id="hullLabel">100%</b></div><div class="gas-track hull-track"><i id="hullBar"></i></div><div class="thrust-line"><span id="aimLabel">AIM ↑</span><span id="thrustLabel">THRUST 0%</span></div><div class="control-hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Direction <kbd>SPACE</kbd> Blast <kbd>SHIFT</kbd> Full</div></div>
   <div class="mobile-controls"><div class="dpad"><button data-dir="up">▲</button><button data-dir="left">◀</button><button data-dir="down">▼</button><button data-dir="right">▶</button></div><button id="mobileBlast">💨<small>BOOST</small></button></div>
   <div id="graphicsNotice" class="graphics-notice hidden">3D unavailable — using course overview</div>
 </main>
 <div id="toast" class="toast" role="status"></div>
-<script src="/game.js?v=3"></script>
-<script type="module" src="/scene.js?v=3.1"></script>
+<script src="/game.js?v=4"></script>
+<script type="module" src="/scene.js?v=4"></script>
 </body>
 </html>

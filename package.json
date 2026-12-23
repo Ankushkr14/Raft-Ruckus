@@ -7,7 +7,7 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
-    "test": "node --test tests/multiplayer.test.cjs"
+    "test": "node --test tests/*.test.cjs"
   },
   "dependencies": {
     "express": "^4.21.2",

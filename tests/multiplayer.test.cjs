@@ -10,7 +10,7 @@ const until=async(fn,timeout=4000)=>{
 test('two clients share a room, propel the raft, and refill gas',async()=>{
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   const url='http://127.0.0.1:'+server.address().port;
-  const a=connect(url,{transports:['websocket']}),b=connect(url,{transports:['polling']});
+  const a=connect(url,{transports:['websocket']}),b=connect(url,{transports:['polling']}),extras=[];
   try {
     await until(()=>a.connected&&b.connected);
     let host,crew;a.on('state',s=>host=s);b.on('state',s=>crew=s);
@@ -19,16 +19,31 @@ test('two clients share a room, propel the raft, and refill gas',async()=>{
     assert((await b.timeout(2000).emitWithAck('join-room',{name:'Pip',code:created.code})).ok);
     await until(()=>host?.players.length===2&&crew?.players.length===2);
     assert.equal(host.code,crew.code);
+    for(let i=0;i<3;i++){
+      const client=connect(url,{transports:['websocket']});extras.push(client);
+      await until(()=>client.connected);
+      const joined=await client.timeout(2000).emitWithAck('join-room',{name:'Crew'+i,code:created.code});
+      assert.equal(joined.ok,i<2);
+    }
+    await until(()=>host.players.length===4);
+    extras[0].disconnect();extras[1].disconnect();await until(()=>host.players.length===2);
     assert.equal((await a.timeout(2000).emitWithAck('create-room',{name:'Duplicate'})).ok,false);
     b.emit('start-game');await wait(100);assert.equal(host.started,false);
     a.emit('start-game');await until(()=>host.started&&crew.started);
     const x=host.raft.x;
     a.emit('input',{x:1,y:0,blast:true});b.emit('input',{x:1,y:0,blast:true});
     await until(()=>host.raft.x>x+40&&host.players.every(p=>p.gas<95));
-    assert(host.players[0].input.blast);
+    assert(host.players[0].input.blast);assert(host.players[0].thrust>0);assert(host.raft.hull<=100);
     const gas=host.players[0].gas;
     a.emit('input',{x:0,y:0,blast:false});b.emit('input',{x:0,y:0,blast:false});
     await until(()=>host.players[0].gas>gas);
     assert(Math.abs(host.raft.x-crew.raft.x)<20);
-  } finally {a.disconnect();b.disconnect();await new Promise(resolve=>io.close(resolve));}
+    a.disconnect();b.disconnect();
+    const solo=connect(url,{transports:['websocket']});extras.push(solo);
+    await until(()=>solo.connected);let practice;solo.on('state',s=>practice=s);
+    const privateRoom=await solo.timeout(2000).emitWithAck('create-room',{name:'Solo',practice:true});assert(privateRoom.ok);
+    await until(()=>practice?.practice===true);
+    const denied=await extras[2].timeout(2000).emitWithAck('join-room',{name:'Visitor',code:privateRoom.code});assert.equal(denied.ok,false);
+    solo.emit('start-game');await until(()=>practice.started);assert.equal(practice.players.length,1);
+  } finally {a.disconnect();b.disconnect();for(const c of extras)c.disconnect();await new Promise(resolve=>io.close(resolve));}
 });

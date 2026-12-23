@@ -144,6 +144,9 @@ socket.on('state',s=>{
     });
   }
 });
+socket.on('rally',({players})=>{
+  if(players.includes(myId)){playSound('checkpoint');toast('In sync! Gas restored')}
+});
 socket.on('crash',e=>{playSound('crash');toast('BONK! Back to the last gate.')});
 socket.on('impact',e=>{playSound('crash');toast((e.kind==='wall'?'BONK!':'OUCH!')+' Hull −'+e.damage+'%')});
 socket.on('sink',()=>{playSound('crash');keys={};blast=false;sendInput();toast('Raft sinking!')});
@@ -168,8 +171,17 @@ function renderHud(){
   $('aimLabel').textContent='AIM '+directions[(Math.round((Math.atan2(aim.y,aim.x)+(window.raft3D?0:Math.PI/2))*4/Math.PI)+8)%8];
   $('copyBtn').classList.toggle('hidden',!!state.practice);
   $('crewStatus').textContent=state.started?(state.finished?'FINISHED':'ON COURSE'):state.practice?'PRACTICE':state.players.length+'/4 READY';
-  const sig=JSON.stringify(state.players.map(p=>[p.id,p.name,p.color,p.host,p.gas]));
-  if(sig!==crewSignature){crewSignature=sig;$('players').innerHTML=state.players.map(p=>'<div class="player"><div class="avatar" style="background:'+p.color+'55">🦦</div><div>'+escapeHtml(p.name)+(p.id===myId?' · You':'')+'<small>'+(p.host?'HOST':'CREW')+' · <em>'+p.gas+'%</em></small></div></div>').join('')}
+  const wave=$('waveBtn'),reply=state.players.some(p=>p.id!==myId&&p.waving);
+  wave.classList.toggle('hidden',!state.started||state.finished||state.players.length<2||!!state.raft.sinking);
+  wave.disabled=!!me?.waveCooldown;
+  wave.textContent=me?.waving?'Waiting for reply…':wave.disabled?'Wave in '+me.waveCooldown+'s':reply?'Wave back · E':'Wave · E';
+  wave.classList.toggle('reply',reply&&!wave.disabled);
+  const rows=state.players.map(p=>{
+    const angle=Math.atan2(p.aimY,p.aimX)+(window.raft3D?0:Math.PI/2);
+    const status=p.waving?'👋':p.exhausted?'…':directions[(Math.round(angle*4/Math.PI)+8)%8];
+    return '<div class="player"><div class="avatar" style="background:'+p.color+';color:#142e25">'+status+'</div><div>'+escapeHtml(p.name)+(p.id===myId?' · You':'')+'<small>'+(p.waving?'WAVE':p.exhausted?'TIRED':p.thrust>.1?'BLAST':p.host?'HOST':'CREW')+' · '+p.gas+'%</small><i class="reserve" style="width:'+p.gas+'%;background:'+p.color+'"></i></div></div>';
+  }).join('');
+  if(rows!==crewSignature){crewSignature=rows;$('players').innerHTML=rows}
   const host=!!me?.host, minPlayers=state.practice?1:2, sinking=state.raft.sinking>0;
   $('startBtn').classList.toggle('hidden',!host||state.started||state.players.length<minPlayers);
   $('waitText').classList.toggle('hidden',state.started||(host&&state.players.length>=minPlayers));
@@ -214,6 +226,10 @@ $('gameScene').addEventListener('pointerdown',event=>{
   }
   sendInput(true);
 });
+$('waveBtn').onclick=()=>socket?.emit('wave');
+window.addEventListener('keydown',e=>{
+  if(roomCode&&!e.repeat&&e.key.toLowerCase()==='e'&&!e.target.matches('input,textarea'))$('waveBtn').click();
+});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){keys={};blast=false;sendInput(true)}});
 window.addEventListener('keydown',e=>{if(!roomCode||['INPUT','TEXTAREA'].includes(e.target?.tagName))return;if([' ','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))e.preventDefault();keys[e.key.toLowerCase()]=true;sendInput()});
 window.addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;sendInput()});
@@ -234,6 +250,7 @@ state.players.forEach((p,i)=>{
   const seat=p.seat||{x:0,y:0},a=r.angle;
   const x=r.x+Math.cos(a)*seat.x-Math.sin(a)*seat.y,y=r.y+Math.sin(a)*seat.x+Math.cos(a)*seat.y;
   ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(p.aimY||0,p.aimX??1));
+  if(p.waving){ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.beginPath();ctx.arc(0,0,23,0,Math.PI*2);ctx.stroke()}
   if(p.thrust>.1){ctx.fillStyle='#b1d84999';ctx.beginPath();ctx.arc(-20-p.thrust*15,0,14*p.thrust,0,Math.PI*2);ctx.fill()}
   ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(0,0,15,0,Math.PI*2);ctx.fill();
   ctx.strokeStyle=p.id===myId?'#fff':'#14362c';ctx.lineWidth=3;ctx.stroke();

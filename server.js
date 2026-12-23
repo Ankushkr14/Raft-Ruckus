@@ -36,7 +36,7 @@ function publicState(room){
     raft:room.raft,elapsed:room.elapsed,checkpoint:room.checkpoint,tick:room.tick,crashes:room.crashes,
     players:[...room.players.values()].map((p,i)=>({
       seat:seat(i,room.players.size),id:p.id,name:p.name,color:p.color,ready:p.ready,host:p.id===room.hostId,
-      gas:Math.round(p.gas),input:p.input,thrust:p.thrust,aimX:p.aimX,aimY:p.aimY,exhausted:p.exhausted
+      waving:p.waveUntil>room.elapsed,waveCooldown:Math.ceil(Math.max(0,(p.nextWave||0)-room.elapsed)),gas:Math.round(p.gas),input:p.input,thrust:p.thrust,aimX:p.aimX,aimY:p.aimY,exhausted:p.exhausted
     })),
     radius:HULL.radius,course:COURSE,world:WORLD,hazards:COURSE.hazards.map(h=>hazardAt(h,room.elapsed))
   };
@@ -76,6 +76,18 @@ io.on('connection',socket=>{
   socket.on('input',data=>{
     const room=getRoom(socket),p=room?.players.get(socket.id);if(!p||room.finished)return;
     p.input=cleanInput(data);p.inputAge=0;
+  });
+  socket.on('wave',()=>{
+    const room=getRoom(socket),p=room?.players.get(socket.id);
+    if(!p||!room.started||room.finished||room.raft.sinking||room.players.size<2||p.nextWave>room.elapsed)return;
+    p.nextWave=room.elapsed+6;
+    const friend=[...room.players.values()].find(other=>other!==p&&other.waveUntil>room.elapsed);
+    if(friend){
+      friend.waveUntil=0;
+      for(const rider of [p,friend])rider.gas=Math.min(100,rider.gas+12);
+      io.to(room.code).emit('rally',{players:[p.id,friend.id]});
+    }else p.waveUntil=room.elapsed+2;
+    emitState(room);
   });
   socket.on('restart',()=>{
     const room=getRoom(socket);

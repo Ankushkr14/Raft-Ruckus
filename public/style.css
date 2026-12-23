@@ -8,3 +8,9 @@
 @media(pointer:coarse),(max-width:600px){.gas-hud{bottom:126px}.thrust-line{margin-bottom:0}.hull-heading{font-size:10px}.gas-heading{font-size:10px}}
 .game-scene{cursor:crosshair}.player>div:last-child{overflow-wrap:anywhere}.overlay{align-items:end;padding-bottom:19vh;background:transparent}.overlay-card{margin:0;padding:15px 25px}.overlay-card .big-emoji{display:none}.overlay h2{font-size:26px}.overlay p{font-size:13px}.game:has(.overlay:not(.hidden)) .gas-hud,.game:has(.overlay:not(.hidden)) .mobile-controls{display:none}
 @media(max-width:800px){.overlay{padding-bottom:6vh}.overlay-card{max-width:85vw}.crew-panel{max-height:34vh;overflow:auto}.game-hud{max-width:97vw}.room-pill{padding:6px}.topbar{gap:5px}.quiet{padding:9px}.game-hud .hud-card{min-width:0}.control-hint{white-space:normal}}
+
+.player>div:last-child{flex:1;min-width:0;overflow-wrap:anywhere}
+.reserve{display:block;height:4px;border-radius:6px;margin-top:4px}
+#waveBtn{width:100%;padding:9px 3px;border-radius:10px;background:#dbf88e;color:#173329;font-weight:900;margin-top:9px;font-size:12px}
+#waveBtn.reply{background:#ffce66;box-shadow:0 0 14px #ffce6666}
+#waveBtn:disabled{background:#375549;color:#dbedce}

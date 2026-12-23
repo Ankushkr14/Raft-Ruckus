@@ -50,12 +50,12 @@ function createRoom(code,hostId,practice=false){
 }
 function reset(room){
   room.raft=createRaft();room.started=true;room.finished=false;room.checkpoint=0;room.elapsed=0;room.tick=0;room.crashes=0;
-  for(const p of room.players.values()){p.gas=100;p.thrust=0;p.exhausted=false;p.input=blankInput();p.inputAge=0;p.aimX=1;p.aimY=0;}
+  for(const p of room.players.values()){p.gas=100;p.thrust=0;p.exhausted=false;p.input=blankInput();p.waveUntil=p.nextWave=0;p.inputAge=0;p.aimX=1;p.aimY=0;}
 }
 function seat(index,count){
-  if(count===1)return {x:0,y:0};
+  if(count===1)return {x:-41,y:0};
   const angle=-Math.PI/2+2*Math.PI*index/count;
-  return {x:32*Math.cos(angle),y:32*Math.sin(angle)};
+  return {x:41*Math.cos(angle),y:41*Math.sin(angle)};
 }
 function hazardAt(h,t){
   const speed=h.speed??1.4,amp=h.amp??45,phase=t*speed+h.phase;
@@ -151,7 +151,7 @@ function step(room,dt=STEP,course=COURSE,world=WORLD){
     const dx=p.aimX*force,dy=p.aimY*force;
     fx+=dx;fy+=dy;
     const pos=seat(i++,count),rx=pos.x*c-pos.y*s,ry=pos.x*s+pos.y*c;
-    torque+=(rx*dy-ry*dx)/1500;
+    if(count>1)torque+=(rx*dy-ry*dx)/1500;
   }
   // The round tube has equal drag in all directions.
   const ux=r.vx-flow.vx,uy=r.vy-flow.vy;

@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Raft Ruckus — The Great Gassy Getaway</title>
 <meta name="description" content="A chaotic cooperative browser game. One raft, up to four friends, and a very unusual engine.">
-<link rel="stylesheet" href="/style.css?v=5">
+<link rel="stylesheet" href="/style.css?v=6">
 </head>
 <body>
 <div id="serverStatus" class="server-status status-waking" role="status" aria-live="polite"><span class="status-dot"></span><span id="serverStatusText">Connecting to game server…</span></div>
@@ -34,14 +34,14 @@
     <div class="hud-card route"><small>MUDSKIPPER MARSH</small><b id="checkpointLabel">0 / 3</b><div class="meter"><i id="progressBar"></i></div></div>
     <div class="hud-card"><small>CREW</small><b id="crewStatus">WAITING</b></div>
   </div>
-  <aside class="crew-panel"><h3>YOUR CREW</h3><div id="players" class="players"></div><button id="startBtn" class="primary hidden">START COURSE</button><p id="waitText" class="hint">Waiting for the crew…</p></aside>
+  <aside class="crew-panel"><h3>YOUR CREW</h3><div id="players" class="players"></div><button id="waveBtn" class="hidden" title="Wave back within 2 seconds to recover up to 12 gas each">Wave · E</button><button id="startBtn" class="primary hidden">START COURSE</button><p id="waitText" class="hint">Waiting for the crew…</p></aside>
   <div id="overlay" class="overlay"><div class="overlay-card"><div class="big-emoji">🛶</div><h2>CREW ASSEMBLE!</h2><p>Invite your friends to join the raft.</p></div></div>
   <div class="gas-hud"><div class="gas-heading"><span>💨 GAS RESERVE</span><b id="gasLabel">100%</b></div><div class="gas-track"><i id="gasBar"></i></div><div class="gas-heading hull-heading"><span>🛶 HULL INTEGRITY</span><b id="hullLabel">100%</b></div><div class="gas-track hull-track"><i id="hullBar"></i></div><div class="thrust-line"><span id="aimLabel">AIM ↑</span><span id="thrustLabel">THRUST 0%</span></div><div class="control-hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or click to aim <kbd>SPACE</kbd> Blast <kbd>SHIFT</kbd> Full</div></div>
   <div class="mobile-controls"><div class="dpad"><button data-dir="up">▲</button><button data-dir="left">◀</button><button data-dir="down">▼</button><button data-dir="right">▶</button></div><button id="mobileBlast">💨<small>BOOST</small></button></div>
   <div id="graphicsNotice" class="graphics-notice hidden">3D unavailable — using course overview</div>
 </main>
 <div id="toast" class="toast" role="status"></div>
-<script src="/game.js?v=5"></script>
-<script type="module" src="/scene.js?v=5"></script>
+<script src="/game.js?v=6"></script>
+<script type="module" src="/scene.js?v=6"></script>
 </body>
 </html>

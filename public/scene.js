@@ -152,7 +152,7 @@ function init(THREE){
   const wake=mesh(rippleGeo,mats.foam,boat,0,.015,0,2.35,1,2.35);
   const crew=new Map();
   function makeCharacter(player){
-    const g=group(boat),body=group(g),suit=mat(player.color),fur=mat(0x965438);
+    const g=group(boat),pivot=group(g,0,1.1,0),body=group(pivot,0,-.8,0),legs=[],suit=mat(player.color),fur=mat(0x965438);
     const head=group(body,0,1.58,0),eyes=[],paws=[];
     ball(body,fur,0,1,0,.45,.49,.4);
     ball(body,suit,0,1.06,0,.49,.34,.46);
@@ -167,14 +167,17 @@ function init(THREE){
       ball(eye,mats.white,-.018,.03,-.041,.019);
       const paw=group(body,side*.44,1.14,0);paws.push(paw);
       ball(paw,fur,side*.04,-.12,-.13,.14,.15,.25);
-      ball(body,fur,side*.235,.74,-.29,.17,.14,.25);
+      const knee=group(body,side*.22,.73,-.48);legs.push(knee);
+      ball(body,fur,side*.22,.75,-.29,.15,.15,.33);
+      ball(knee,fur,0,-.12,0,.13,.235,.13);
+      ball(knee,cream,0,-.27,-.065,.145,.105,.19);
     }
     ball(head,mats.dark,0,-.035,-.54,.099,.063,.06);
     ball(head,suit,0,.397,0,.42,.145,.41);
     ball(head,suit,0,.38,-.34,.33,.044,.23);
     const tag=label(player.name,'#fff8dc','#203c30',.43);tag.position.y=2.5;g.add(tag);
     const arrow=mesh(geo.cone,mat(player.color,{emissive:player.color,emissiveIntensity:.45}),g,0,.52,-.72,.18,.55,.18);arrow.rotation.x=-Math.PI/2;arrow.visible=false;
-    return {g,body,arrow,tag,player,head,paws,eyes,phase:rand()*5};
+    return {g,pivot,legs,body,arrow,tag,player,head,paws,eyes,phase:rand()*5};
   }
   function syncCrew(players){
     const ids=new Set(players.map(p=>p.id));
@@ -182,7 +185,7 @@ function init(THREE){
     players.forEach((p,i)=>{
       let c=crew.get(p.id);if(!c){c=makeCharacter(p);crew.set(p.id,c)}
       const a=-Math.PI/2+i*2*Math.PI/players.length;
-      const seat=p.seat||{x:players.length===1?0:32*Math.cos(a),y:players.length===1?0:32*Math.sin(a)};
+      const seat=p.seat||{x:players.length===1?0:41*Math.cos(a),y:players.length===1?0:41*Math.sin(a)};
       c.player=p;c.g.position.set(seat.y/MAP,0,-seat.x/MAP);
     });
   }
@@ -199,7 +202,7 @@ function init(THREE){
   }
   function puff(position,dx,dz,power=1){
     const p=puffs.find(p=>p.life<=0);if(!p)return;
-    p.life=.75+rand()*.4;p.o.visible=true;p.o.position.copy(position);p.o.position.y=.45+rand()*.3;
+    p.life=.75+rand()*.4;p.o.visible=true;p.o.position.copy(position);p.o.position.y=1+rand()*.2;
     p.velocity.set(dx*(1.7+power*2.3)+(rand()-.5),.35+rand()*.5,dz*(1.7+power*2.3)+(rand()-.5));p.o.scale.setScalar(.15);p.o.material.opacity=.75;
   }
   let latest=null,inGame=false,host=null,drawn=new THREE.Vector3(0,0,-4.4),angle=0,prev=performance.now(),acc=0,contextLost=false;
@@ -236,22 +239,35 @@ function init(THREE){
     for(const c of crew.values()){
       const p=c.player,input=p.input||{}, ix=p.aimX??Number(input.x??1),iy=p.aimY??Number(input.y??0);
       const power=p.thrust??(input.blast?1:0),active=s?!!(s.started&&!s.raft.sinking&&power>.1):Math.sin(t*1.5+c.g.position.x)>0.85;
-      c.tag.visible=!!s;c.body.position.y=active?.045+Math.sin(t*20)*.055*power:Math.sin(t*2+c.g.position.z)*.022;
+      c.tag.visible=!!s;c.head.position.y=1.58+Math.sin(t*(active?20:3)+c.phase)*(active?.045:.023);
       const kick=active?(s?power:.65):0;
-      c.body.rotation.x=-kick*.32;
+      const bump=Math.min(1,(s?.raft.damageCooldown||0)*3);
+      c.pivot.rotation.order='YXZ';
+      c.pivot.rotation.x=-kick*.38+bump*.32+(p.exhausted?-.38:0);
+      c.pivot.rotation.z=Math.sin(t*20)*bump*.22+(s?.raft.omega||0)*.085;
+      c.legs.forEach((leg,i)=>leg.rotation.x=.18+(.12+.4*kick)*Math.sin(t*(active?13:4)+i*Math.PI+c.phase));
       c.head.rotation.z=.07*Math.sin(t*2+c.phase)-(s?.raft.roll||0)*.8;
       c.head.rotation.x=kick*.25+Math.sin(t*3+c.phase)*.045;
       c.eyes.forEach(e=>e.scale.y=(t+c.phase)%4<.13?.08:1-.5*kick);
       c.paws.forEach((paw,i)=>{paw.rotation.x=kick*.7+Math.sin(t*5+i*3+c.phase)*.18;
         paw.rotation.z=(i?1:-1)*(kick*.6+Math.min(1,Math.abs(s?.raft.roll||0)*3))});
       const localYaw=-Math.atan2(iy,ix)-angle;
-      c.body.rotation.y=s?localYaw:Math.PI+.35*Math.sin(t+c.phase);
+      c.pivot.rotation.y=s?localYaw:Math.atan2(-c.g.position.x,-c.g.position.z)+.23*Math.sin(t+c.phase);
+      if(p.waving){
+        c.paws[1].rotation.x=2.1;
+        c.paws[1].rotation.z=.65*Math.sin(t*16);
+        c.head.rotation.z=.24;
+      }
+      c.tag.position.y=p.waving?3.05:2.72;
       c.arrow.visible=!!(s&&Math.hypot(ix,iy)>.1&&!s.raft.sinking);
       const dir=new THREE.Vector3(-Math.sin(localYaw),0,-Math.cos(localYaw));
-      c.arrow.position.copy(dir.clone().multiplyScalar(1.05));c.arrow.position.y=1.03;
+      c.arrow.position.copy(dir.clone().multiplyScalar(1.05));c.arrow.position.y=1.29;
       c.arrow.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir);
       c.arrow.scale.set(.16+.08*power,.45+.3*power,.16+.08*power);
-      if(active&&emit){const wp=c.g.getWorldPosition(new THREE.Vector3());puff(wp,s?-iy:0,s?ix:1,power||.6)}
+      if(active&&emit){const wp=c.g.getWorldPosition(new THREE.Vector3());const yaw=c.pivot.rotation.y+angle;
+        const dx=Math.sin(yaw),dz=Math.cos(yaw);
+        wp.x+=dx*.6;wp.z+=dz*.6;
+        puff(wp,dx,dz,power||.6)}
 
     }
     for(const p of puffs){if(p.life<=0)continue;p.life-=delta;p.o.visible=p.life>0;p.o.position.addScaledVector(p.velocity,delta);p.o.scale.setScalar(.16+(.98-p.life)*.65);p.o.material.opacity=Math.max(0,p.life*.7);}
@@ -261,7 +277,7 @@ function init(THREE){
     ripples.forEach(({ring,phase,sz})=>{ring.scale.x=sz*(1+.2*Math.sin(t*.8+phase));ring.position.y=.013+.008*Math.sin(t+phase)});
     // Camera stays oriented with the river so W always propels forward.
     let desired,look;
-    if(inGame){desired=new THREE.Vector3(drawn.x,9.5,drawn.z+10.5);look=new THREE.Vector3(drawn.x,.1,drawn.z-4.4);}
+    if(inGame){desired=new THREE.Vector3(drawn.x,8.8,drawn.z+8.6);look=new THREE.Vector3(drawn.x,.1,drawn.z-3.2);}
     else{desired=new THREE.Vector3(drawn.x+6,5.7,drawn.z+7);look=new THREE.Vector3(drawn.x-3.8,.7,drawn.z+.65);}
     if(camera.position.lengthSq()<1 || camera.position.distanceTo(desired)>22)camera.position.copy(desired);
     else camera.position.lerp(desired,1-Math.exp(-delta*5));

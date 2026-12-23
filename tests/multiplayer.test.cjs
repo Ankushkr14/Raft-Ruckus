@@ -34,6 +34,15 @@ test('two clients share a room, propel the raft, and refill gas',async()=>{
     a.emit('input',{x:1,y:0,blast:true});b.emit('input',{x:1,y:0,blast:true});
     await until(()=>host.raft.x>x+40&&host.players.every(p=>p.gas<95));
     assert(host.players[0].input.blast);assert(host.players[0].thrust>0);assert(host.raft.hull<=100);
+    let rally;
+    b.on('rally',e=>rally=e);
+    a.emit('wave');a.emit('wave');
+    await until(()=>crew.players[0].waving);
+    assert(!rally);
+    b.emit('wave');
+    await until(()=>rally&&host.players.every(p=>p.waveCooldown>0&&!p.waving));
+    assert.deepEqual(rally.players,[b.id,a.id]);
+    await until(()=>host.players[0].gas<94);
     const gas=host.players[0].gas;
     a.emit('input',{x:0,y:0,blast:false});b.emit('input',{x:0,y:0,blast:false});
     await until(()=>host.players[0].gas>gas);

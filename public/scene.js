@@ -14,7 +14,11 @@ if(T) {
 }
 
 function init(THREE){
-  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});
+  const canvas=document.createElement('canvas');
+  const contextOptions={antialias:true,alpha:false,powerPreference:'high-performance'};
+  const context=canvas.getContext('webgl2',contextOptions)||canvas.getContext('webgl',contextOptions);
+  if(!context){notice.classList.remove('hidden');return;}
+  const renderer=new THREE.WebGLRenderer({canvas,context,...contextOptions});
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));
   renderer.outputColorSpace=THREE.SRGBColorSpace;
   renderer.toneMapping=THREE.ACESFilmicToneMapping;

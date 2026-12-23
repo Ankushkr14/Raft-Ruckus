@@ -5,7 +5,7 @@ const crypto = require('crypto');
 
 const app = express();
 const server = http.createServer(app);
-const allowedOrigins = (process.env.CLIENT_URL || '').split(',').map(value => value.trim()).filter(Boolean);
+const allowedOrigins = (process.env.CLIENT_URL || '').split(',').map(value => value.trim().replace(/\\/+$/, '')).filter(Boolean);
 const io = new Server(server, {
   path: '/socket.io',
   transports: ['websocket'],
@@ -16,7 +16,16 @@ const io = new Server(server, {
 });
 const PORT = process.env.PORT || 3000;
 app.use(express.static('public'));
-app.get('/health', (_req, res) => res.json({ ok: true }));
+app.get('/health', (req, res) => {
+  const origin = req.get('Origin');
+  if (origin && allowedOrigins.length && !allowedOrigins.includes(origin)) {
+    return res.status(403).json({ ok: false, error: 'Origin not allowed' });
+  }
+  if (origin) res.setHeader('Access-Control-Allow-Origin', origin);
+  else if (!allowedOrigins.length) res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Vary', 'Origin');
+  return res.json({ ok: true, service: 'raft-ruckus' });
+});
 
 const rooms = new Map();
 const MAX_PLAYERS = 4;

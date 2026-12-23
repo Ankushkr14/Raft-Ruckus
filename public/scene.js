@@ -133,38 +133,57 @@ function init(THREE){
   }
   buildCourse(demoCourse);
   const boat=group(scene);
-  for(let i=0;i<7;i++){
-    const log=cylinder(boat,i%2?mats.woodLight:mats.wood,(i-3)*.37,.30,0,.20,4.45-(Math.abs(i-3)*.17));log.rotation.x=Math.PI/2;
-    for(let z of [-1.25,1.25]){const tie=cylinder(boat,mats.rope,(i-3)*.37,.32,z,.216,.13);tie.rotation.x=Math.PI/2}
+  const orange=mat(0xff5522,{roughness:.32}),cream=mat(0xffeec1),navy=mat(0x123f49);
+  cylinder(boat,navy,0,.23,0,1.68,.4);
+  cylinder(boat,mat(0x55aba3),0,.44,0,1.56,.10);
+  function tube(radius,thickness,y,m,arc=2*Math.PI){
+    const o=mesh(new THREE.TorusGeometry(radius,thickness,16,72,arc),m,boat,0,y,0);
+    o.rotation.x=-Math.PI/2;return o;
   }
-  box(boat,mats.woodDark,0,.57,-.72,2.8,.15,.25);box(boat,mats.woodDark,0,.57,.72,2.8,.15,.25);
-  for(let z of [-1.9,1.9])for(let x of [-1.25,1.25])ball(boat,mats.rope,x,.56,z,.2,.12,.25);
-  const wake=mesh(rippleGeo,mats.foam,boat,0,.015,.35,2.1,1,2.8);
+  tube(1.65,.39,.44,orange);
+  tube(1.65,.37,.27,navy);
+  tube(1.96,.045,.68,cream);
+  for(let i=0;i<8;i++){
+    const a=i*Math.PI/4;
+    tube(1.65,.397,.44,cream,.18).rotation.z=a-.09;
+    const grip=box(boat,navy,1.67*Math.cos(a),.865,-1.67*Math.sin(a),.14,.09,.43);
+    grip.rotation.y=a;
+  }
+  const wake=mesh(rippleGeo,mats.foam,boat,0,.015,0,2.35,1,2.35);
   const crew=new Map();
   function makeCharacter(player){
-    const g=group(boat),body=group(g),suit=mat(player.color),skin=mat(0xffd5a0),noseMat=mat(0xe7a16d);
-    ball(body,suit,0,.98,0,.44,.47,.40);
-    ball(body,skin,0,1.56,-.05,.43,.46,.42);
-    ball(body,noseMat,0,1.48,-.43,.14,.12,.11);
-    for(let x of [-.15,.15]){
-      ball(body,mats.white,x,1.66,-.39,.11,.14,.07);
-      ball(body,mats.dark,x,1.66,-.445,.047,.067,.037);
-      ball(body,skin,x*2.75,1.55,0,.095,.13,.09);
-      ball(body,suit,x*3.2,1.0,-.04,.14,.27,.14);
-      ball(body,mats.dark,x*1.8,.63,-.32,.16,.13,.27);
+    const g=group(boat),body=group(g),suit=mat(player.color),fur=mat(0x965438);
+    const head=group(body,0,1.58,0),eyes=[],paws=[];
+    ball(body,fur,0,1,0,.45,.49,.4);
+    ball(body,suit,0,1.06,0,.49,.34,.46);
+    box(body,navy,0,1.07,-.465,.15,.13,.04);
+    ball(head,fur,0,0,0,.55,.48,.50);
+    for(const side of [-1,1]){
+      ball(head,fur,side*.40,.31,0,.17,.18,.13);
+      ball(head,cream,side*.4,.31,-.09,.1,.1,.06);
+      ball(head,cream,side*.135,-.102,-.405,.205,.16,.132);
+      const eye=group(head,side*.205,.085,-.45);eyes.push(eye);
+      ball(eye,mats.dark,0,0,0,.068,.088,.048);
+      ball(eye,mats.white,-.018,.03,-.041,.019);
+      const paw=group(body,side*.44,1.14,0);paws.push(paw);
+      ball(paw,fur,side*.04,-.12,-.13,.14,.15,.25);
+      ball(body,fur,side*.235,.74,-.29,.17,.14,.25);
     }
-    ball(body,suit,0,1.91,-.06,.42,.17,.38);
-    box(body,mats.rope,0,1.88,-.33,.54,.08,.24);
-    const tag=label(player.name,'#fff8dc','#203c30',.42);tag.position.y=2.25;g.add(tag);
+    ball(head,mats.dark,0,-.035,-.54,.099,.063,.06);
+    ball(head,suit,0,.397,0,.42,.145,.41);
+    ball(head,suit,0,.38,-.34,.33,.044,.23);
+    const tag=label(player.name,'#fff8dc','#203c30',.43);tag.position.y=2.5;g.add(tag);
     const arrow=mesh(geo.cone,mat(player.color,{emissive:player.color,emissiveIntensity:.45}),g,0,.52,-.72,.18,.55,.18);arrow.rotation.x=-Math.PI/2;arrow.visible=false;
-    return {g,body,arrow,tag,player};
+    return {g,body,arrow,tag,player,head,paws,eyes,phase:rand()*5};
   }
   function syncCrew(players){
     const ids=new Set(players.map(p=>p.id));
     for(const [id,c] of crew){if(!ids.has(id)){boat.remove(c.g);c.tag.material.map.dispose();c.tag.material.dispose();crew.delete(id)}}
     players.forEach((p,i)=>{
       let c=crew.get(p.id);if(!c){c=makeCharacter(p);crew.set(p.id,c)}
-      c.player=p;c.g.position.set(players.length===1?0:(i%2===0?-.6:.6),0,players.length<=2?0:(i<2?-.83:.83));
+      const a=-Math.PI/2+i*2*Math.PI/players.length;
+      const seat=p.seat||{x:players.length===1?0:32*Math.cos(a),y:players.length===1?0:32*Math.sin(a)};
+      c.player=p;c.g.position.set(seat.y/MAP,0,-seat.x/MAP);
     });
   }
   const demoPlayers=[
@@ -202,14 +221,14 @@ function init(THREE){
     const goal=s?worldPos(s.raft.x,s.raft.y):new THREE.Vector3(0,0,-4.4);
     if(drawn.distanceTo(goal)>9)drawn.copy(goal);
     else drawn.lerp(goal,1-Math.exp(-delta*9));
-    const targetAngle=s?-(s.raft.angle||0):2.55+Math.sin(t*.6)*.12;
+    const targetAngle=s?-(s.raft.angle||0):-.65+Math.sin(t*.6)*.14;
     const diff=Math.atan2(Math.sin(targetAngle-angle),Math.cos(targetAngle-angle));
     angle+=diff*(1-Math.exp(-delta*8));
     boat.position.copy(drawn);boat.position.y=.035+Math.sin(t*2.3)*.04;
     const sinking=s?.raft.sinking||0;
     if(sinking)boat.position.y-=1.45*(1-sinking/1.25);
     boat.rotation.set(Math.sin(t*1.7)*.02+(s?.raft.pitch||0),angle,Math.sin(t*2.2)*.03+(s?.raft.roll||0));
-    wake.scale.set(1.6+Math.min(1.4,Math.hypot(s?.raft.vx||0,s?.raft.vy||0)/110),1,2.5);
+    wake.scale.set(2.2+Math.min(1.4,Math.hypot(s?.raft.vx||0,s?.raft.vy||0)/110),1,2.5);
     wake.visible=!sinking;
     boat.updateMatrixWorld(true);
     acc+=delta;
@@ -218,12 +237,18 @@ function init(THREE){
       const p=c.player,input=p.input||{}, ix=p.aimX??Number(input.x??1),iy=p.aimY??Number(input.y??0);
       const power=p.thrust??(input.blast?1:0),active=s?!!(s.started&&!s.raft.sinking&&power>.1):Math.sin(t*1.5+c.g.position.x)>0.85;
       c.tag.visible=!!s;c.body.position.y=active?.045+Math.sin(t*20)*.055*power:Math.sin(t*2+c.g.position.z)*.022;
-      c.body.rotation.x=active?-.18*power:0;
+      const kick=active?(s?power:.65):0;
+      c.body.rotation.x=-kick*.32;
+      c.head.rotation.z=.07*Math.sin(t*2+c.phase)-(s?.raft.roll||0)*.8;
+      c.head.rotation.x=kick*.25+Math.sin(t*3+c.phase)*.045;
+      c.eyes.forEach(e=>e.scale.y=(t+c.phase)%4<.13?.08:1-.5*kick);
+      c.paws.forEach((paw,i)=>{paw.rotation.x=kick*.7+Math.sin(t*5+i*3+c.phase)*.18;
+        paw.rotation.z=(i?1:-1)*(kick*.6+Math.min(1,Math.abs(s?.raft.roll||0)*3))});
       const localYaw=-Math.atan2(iy,ix)-angle;
-      if(s)c.body.rotation.y=localYaw;
+      c.body.rotation.y=s?localYaw:Math.PI+.35*Math.sin(t+c.phase);
       c.arrow.visible=!!(s&&Math.hypot(ix,iy)>.1&&!s.raft.sinking);
       const dir=new THREE.Vector3(-Math.sin(localYaw),0,-Math.cos(localYaw));
-      c.arrow.position.copy(dir.clone().multiplyScalar(.78));c.arrow.position.y=.64;
+      c.arrow.position.copy(dir.clone().multiplyScalar(1.05));c.arrow.position.y=1.03;
       c.arrow.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir);
       c.arrow.scale.set(.16+.08*power,.45+.3*power,.16+.08*power);
       if(active&&emit){const wp=c.g.getWorldPosition(new THREE.Vector3());puff(wp,s?-iy:0,s?ix:1,power||.6)}
@@ -236,8 +261,8 @@ function init(THREE){
     ripples.forEach(({ring,phase,sz})=>{ring.scale.x=sz*(1+.2*Math.sin(t*.8+phase));ring.position.y=.013+.008*Math.sin(t+phase)});
     // Camera stays oriented with the river so W always propels forward.
     let desired,look;
-    if(inGame){desired=new THREE.Vector3(drawn.x,13.5,drawn.z+15.5);look=new THREE.Vector3(drawn.x,.1,drawn.z-7.5);}
-    else{desired=new THREE.Vector3(drawn.x+8,7.2,drawn.z+9);look=new THREE.Vector3(drawn.x-3,.7,drawn.z-2.7);}
+    if(inGame){desired=new THREE.Vector3(drawn.x,9.5,drawn.z+10.5);look=new THREE.Vector3(drawn.x,.1,drawn.z-4.4);}
+    else{desired=new THREE.Vector3(drawn.x+6,5.7,drawn.z+7);look=new THREE.Vector3(drawn.x-3.8,.7,drawn.z+.65);}
     if(camera.position.lengthSq()<1 || camera.position.distanceTo(desired)>22)camera.position.copy(desired);
     else camera.position.lerp(desired,1-Math.exp(-delta*5));
     camera.lookAt(look);
@@ -248,7 +273,18 @@ function init(THREE){
     renderer.render(scene,camera);
   }
   renderer.domElement.style.width='100%';renderer.domElement.style.height='100%';
-  window.raft3D={update(s){latest=s},clear(){latest=null}};
+  const picker=new THREE.Raycaster(), waterPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0);
+  window.raft3D={
+    update(s){latest=s},
+    clear(){latest=null},
+    aimAt(x,y){
+      picker.setFromCamera({x:2*x-1,y:1-2*y},camera);
+      const hit=picker.ray.intersectPlane(waterPlane,new THREE.Vector3());
+      if(!hit)return null;
+      const forward=drawn.z-hit.z,right=hit.x-drawn.x,length=Math.hypot(forward,right);
+      return length>.12?{x:forward/length,y:right/length}:null;
+    }
+  };
   if(window.raftLatestState)latest=window.raftLatestState;
   requestAnimationFrame(frame);
 }

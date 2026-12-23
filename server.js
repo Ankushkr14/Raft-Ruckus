@@ -27,18 +27,18 @@ app.get('/health', (req, res) => {
   return res.json({ ok: true, service: 'raft-ruckus' });
 });
 
-const {STEP,WORLD,COURSE,COLORS,createRoom,createPlayer,cleanInput,reset,step,hazardAt}=require('./engine/raft');
+const {STEP,WORLD,COURSE,COLORS,HULL,seat,createRoom,createPlayer,cleanInput,reset,step,hazardAt}=require('./engine/raft');
 const rooms=new Map();
 const MAX_PLAYERS=4;
 function publicState(room){
   return {
     code:room.code,practice:room.practice,started:room.started,finished:room.finished,
     raft:room.raft,elapsed:room.elapsed,checkpoint:room.checkpoint,tick:room.tick,crashes:room.crashes,
-    players:[...room.players.values()].map(p=>({
-      id:p.id,name:p.name,color:p.color,ready:p.ready,host:p.id===room.hostId,
+    players:[...room.players.values()].map((p,i)=>({
+      seat:seat(i,room.players.size),id:p.id,name:p.name,color:p.color,ready:p.ready,host:p.id===room.hostId,
       gas:Math.round(p.gas),input:p.input,thrust:p.thrust,aimX:p.aimX,aimY:p.aimY,exhausted:p.exhausted
     })),
-    course:COURSE,world:WORLD,hazards:COURSE.hazards.map(h=>hazardAt(h,room.elapsed))
+    radius:HULL.radius,course:COURSE,world:WORLD,hazards:COURSE.hazards.map(h=>hazardAt(h,room.elapsed))
   };
 }
 function emitState(room){io.to(room.code).emit('state',publicState(room))}

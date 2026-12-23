@@ -25,9 +25,9 @@ test('gas and thrust respond to power, exhaustion requires recovery, stale input
   run(high,2,undefined);assert(b.thrust<.05);
   assert.deepEqual(cleanInput({x:Infinity,y:NaN,power:-4,blast:'true'}),{x:0,y:0,blast:false,power:0});
 });
-test('oriented collision uses the hull, rebounds without teleporting and damages on impact',()=>{
+test('round hull collision, rebounds without teleporting and damages on impact',()=>{
   const r=setup(1);r.raft=createRaft({x:210,y:500,angle:Math.PI/4});r.raft.vx=130;
-  const wall={x:270,y:350,w:50,h:300};
+  const wall={x:259,y:350,w:50,h:300};
   assert(wallContact(r.raft,wall));assert.equal(circleContact(r.raft,{x:400,y:400,r:15}),null);
   const events=step(r,STEP,{...empty,walls:[wall]},world);
   assert(events.some(e=>e.type==='impact'));assert(r.raft.hull<100);assert(r.raft.vx<130);
@@ -62,4 +62,17 @@ test('the original marsh course is completable with normal shared controls',()=>
   assert.equal(r.finished,true,JSON.stringify({idx,x:r.raft.x,y:r.raft.y,cp:r.checkpoint,elapsed:r.elapsed,crashes:r.crashes}));
   assert.equal(r.checkpoint,COURSE.checkpoints.length);
   console.log('Marsh traversal:',Math.round(r.elapsed)+'s',r.crashes+' respawns');
+});
+
+test('round tube clears corners, has constant radius and balanced crew positions',()=>{
+  const w={x:100,y:100,w:80,h:80};
+  for(const angle of [0,1,2,Math.PI]){
+    assert.equal(wallContact({x:60,y:60,angle},w),null);
+    assert.equal(wallContact({x:50,y:130,angle},w).depth,1);
+    assert.equal(circleContact({x:0,y:0,angle},{x:61,y:0,r:10}),null);
+  }
+  for(const n of [2,3,4]){
+    const seats=Array.from({length:n},(_,i)=>E.seat(i,n));
+    for(const k of ['x','y'])assert(Math.abs(seats.reduce((a,p)=>a+p[k],0))<1e-9);
+  }
 });

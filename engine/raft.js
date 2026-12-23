@@ -3,7 +3,7 @@
 // Simulation coordinates are course units (x = downstream, y = across).
 // No sockets, clocks or rendering: this module can be replayed and unit-tested.
 const STEP=1/60;
-const HULL={length:55,width:34};
+const HULL={radius:51};
 const MAX_SPEED=185, MAX_SPIN=2.6;
 const COLORS=['#f5a623','#70d6ff','#c77dff','#8be28b'];
 const WORLD={width:1800,height:1100};
@@ -53,7 +53,9 @@ function reset(room){
   for(const p of room.players.values()){p.gas=100;p.thrust=0;p.exhausted=false;p.input=blankInput();p.inputAge=0;p.aimX=1;p.aimY=0;}
 }
 function seat(index,count){
-  return {x:count<=2?0:(index<2?22:-22),y:count===1?0:(index%2===0?-15:15)};
+  if(count===1)return {x:0,y:0};
+  const angle=-Math.PI/2+2*Math.PI*index/count;
+  return {x:32*Math.cos(angle),y:32*Math.sin(angle)};
 }
 function hazardAt(h,t){
   const speed=h.speed??1.4,amp=h.amp??45,phase=t*speed+h.phase;
@@ -69,35 +71,20 @@ function currentAt(x,y,course=COURSE){
   }
   return {vx,vy};
 }
-// Separating-axis test: exact oriented rectangular hull vs axis-aligned wall.
+// Hull contacts are invariant under rotation, including at wall corners.
 function wallContact(r,w){
-  const c=Math.cos(r.angle),s=Math.sin(r.angle);
-  const ax={x:c,y:s},ay={x:-s,y:c};
-  const dx=r.x-(w.x+w.w/2),dy=r.y-(w.y+w.h/2);
-  let best=null;
-  for(const axis of [{x:1,y:0},{x:0,y:1},ax,ay]){
-    const d=dx*axis.x+dy*axis.y;
-    const a=HULL.length*Math.abs(ax.x*axis.x+ax.y*axis.y)+HULL.width*Math.abs(ay.x*axis.x+ay.y*axis.y);
-    const b=w.w/2*Math.abs(axis.x)+w.h/2*Math.abs(axis.y);
-    const overlap=a+b-Math.abs(d);
-    if(overlap<=0)return null;
-    if(!best||overlap<best.depth)best={nx:axis.x*(d<0?-1:1),ny:axis.y*(d<0?-1:1),depth:overlap};
-  }
-  return best;
+  const dx=r.x-clamp(r.x,w.x,w.x+w.w),dy=r.y-clamp(r.y,w.y,w.y+w.h);
+  const d=Math.hypot(dx,dy);
+  if(d>=HULL.radius)return null;
+  if(d>0)return {nx:dx/d,ny:dy/d,depth:HULL.radius-d};
+  const [dist,nx,ny]=[[r.x-w.x,-1,0],[w.x+w.w-r.x,1,0],
+    [r.y-w.y,0,-1],[w.y+w.h-r.y,0,1]].sort((a,b)=>a[0]-b[0])[0];
+  return {nx,ny,depth:dist+HULL.radius};
 }
-// Closest point on the oriented hull to a circular obstacle.
 function circleContact(r,h){
-  const c=Math.cos(r.angle),s=Math.sin(r.angle),dx=h.x-r.x,dy=h.y-r.y;
-  const lx=dx*c+dy*s,ly=-dx*s+dy*c;
-  const qx=clamp(lx,-HULL.length,HULL.length),qy=clamp(ly,-HULL.width,HULL.width);
-  const nx=qx-lx,ny=qy-ly,d=Math.hypot(nx,ny);
-  if(d>=h.r)return null;
-  let ux,uy,depth;
-  if(d>1e-6){ux=nx/d;uy=ny/d;depth=h.r-d}
-  else if(HULL.length-Math.abs(lx)<HULL.width-Math.abs(ly)){
-    ux=lx>0?-1:1;uy=0;depth=h.r+HULL.length-Math.abs(lx);
-  }else{ux=0;uy=ly>0?-1:1;depth=h.r+HULL.width-Math.abs(ly)}
-  return {nx:ux*c-uy*s,ny:ux*s+uy*c,depth};
+  const dx=r.x-h.x,dy=r.y-h.y,d=Math.hypot(dx,dy);
+  const depth=HULL.radius+h.r-d;
+  return depth<=0?null:{nx:d?dx/d:1,ny:d?dy/d:0,depth};
 }
 function resolve(r,contact,obstacle,kind,events){
   const {nx,ny,depth}=contact;
@@ -166,10 +153,10 @@ function step(room,dt=STEP,course=COURSE,world=WORLD){
     const pos=seat(i++,count),rx=pos.x*c-pos.y*s,ry=pos.x*s+pos.y*c;
     torque+=(rx*dy-ry*dx)/1500;
   }
-  // Anisotropic drag: drifting sideways is harder than moving along the logs.
+  // The round tube has equal drag in all directions.
   const ux=r.vx-flow.vx,uy=r.vy-flow.vy;
   const forward=ux*c+uy*s,sideways=-ux*s+uy*c;
-  const dragForward=forward*1.2,dragSide=sideways*2.05;
+  const dragForward=forward*1.4,dragSide=sideways*1.4;
   r.vx+=(fx-dragForward*c+dragSide*s)*dt;
   r.vy+=(fy-dragForward*s-dragSide*c)*dt;
   const speed=Math.hypot(r.vx,r.vy);if(speed>MAX_SPEED){r.vx*=MAX_SPEED/speed;r.vy*=MAX_SPEED/speed}
@@ -178,8 +165,7 @@ function step(room,dt=STEP,course=COURSE,world=WORLD){
   r.x+=r.vx*dt;r.y+=r.vy*dt;
   r.roll+=(clamp(-r.omega*.11-sideways*.0014,-.28,.28)-r.roll)*Math.min(1,dt*5);
   r.pitch+=(clamp(-forward*.0011,-.17,.17)-r.pitch)*Math.min(1,dt*5);
-  const extentX=HULL.length*Math.abs(Math.cos(r.angle))+HULL.width*Math.abs(Math.sin(r.angle));
-  const extentY=HULL.length*Math.abs(Math.sin(r.angle))+HULL.width*Math.abs(Math.cos(r.angle));
+  const extentX=HULL.radius,extentY=HULL.radius;
   const banks=[{nx:1,ny:0,depth:extentX-r.x},{nx:-1,ny:0,depth:r.x+extentX-world.width},{nx:0,ny:1,depth:extentY-r.y},{nx:0,ny:-1,depth:r.y+extentY-world.height}];
   for(const contact of banks)if(contact.depth>0)resolve(r,contact,{},'wall',events);
   for(const w of course.walls){const contact=wallContact(r,w);if(contact)resolve(r,contact,w,'wall',events);if(r.sinking)break;}

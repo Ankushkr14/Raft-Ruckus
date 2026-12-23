@@ -1,7 +1,48 @@
 // Set GAME_SERVER_URL to your Render service URL before deploying the frontend.
-const GAME_SERVER_URL = window.GAME_SERVER_URL || ((location.hostname === 'localhost' || location.hostname === '127.0.0.1') ? location.origin : 'https://YOUR-RENDER-SERVICE.onrender.com');
+const GAME_SERVER_URL = window.GAME_SERVER_URL || ((location.hostname === 'localhost' || location.hostname === '127.0.0.1') ? location.origin : 'https://raft-ruckus.onrender.com');
 const socket=io(GAME_SERVER_URL,{path:'/socket.io',transports:['websocket'],reconnection:true,reconnectionAttempts:Infinity});
 const $=id=>document.getElementById(id);
+function setServerStatus(status, message) {
+  const indicator = $('serverStatus');
+  if (!indicator) return;
+  indicator.classList.remove('status-online', 'status-waking', 'status-offline');
+  indicator.classList.add('status-' + status);
+  $('serverStatusText').textContent = message;
+}
+let healthCheckInFlight = false;
+async function checkServerHealth() {
+  if (healthCheckInFlight) return;
+  healthCheckInFlight = true;
+  let wakeHintTimer;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 75000);
+  wakeHintTimer = setTimeout(() => {
+    setServerStatus('waking', 'Server is waking up… this can take up to a minute');
+  }, 3500);
+  try {
+    const response = await fetch(GAME_SERVER_URL + '/health', {
+      method: 'GET',
+      cache: 'no-store',
+      signal: controller.signal
+    });
+    if (!response.ok) throw new Error('Health check returned ' + response.status);
+    const result = await response.json();
+    if (!result.ok) throw new Error('Server is not ready');
+    setServerStatus('online', 'Game server is online');
+  } catch (error) {
+    const message = error.name === 'AbortError'
+      ? 'Server is taking longer than expected — retrying'
+      : 'Server unavailable — retrying';
+    setServerStatus('offline', message);
+  } finally {
+    clearTimeout(timeout);
+    clearTimeout(wakeHintTimer);
+    healthCheckInFlight = false;
+  }
+}
+checkServerHealth();
+setInterval(checkServerHealth, 20000);
+
 let state=null,myId=null,roomCode=null,keys={},blast=false,lastInput='';
 const canvas=$('gameCanvas'),ctx=canvas.getContext('2d');
 function toast(msg){$('toast').textContent=msg;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2200)}
